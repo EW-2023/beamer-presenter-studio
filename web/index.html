@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef0f2">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/katex.css">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/script-tools.css">
+  <link rel="stylesheet" href="/review-tools.css">
+  <link rel="stylesheet" href="/annotation-tools.css">
+  <title>Beamer Presenter Studio</title>
+  <script type="module" src="/studio.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbol-bank" aria-hidden="true">
+    <symbol id="i-studio" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM13 5v14M6 15h4m6-5h2m-2 4h2"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-first" viewBox="0 0 24 24"><path d="M5 5v14m13-14-7 7 7 7"/></symbol>
+    <symbol id="i-last" viewBox="0 0 24 24"><path d="M19 5v14M6 5l7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4m-5 0h10"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.9 15.7A8.6 8.6 0 0 1 8.3 4.1a8.7 8.7 0 1 0 11.6 11.6Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle fill="var(--surface)" cx="9" cy="7" r="2.5"/><circle fill="var(--surface)" cx="15" cy="17" r="2.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M13 6H5v13h13v-7m-8 2 1-4 7-7 3 3-7 7z"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM8 8h8m-8 4h8m-8 4h4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 5-4 5 4 4m-4-4h10a5 5 0 0 1 0 10"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 4 5-4 4m4-4H10a5 5 0 0 0 0 10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+  </svg>
+
+  <div id="studio" data-mode="standard">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark icon"><use href="#i-studio"/></svg>
+        <div><div class="brand-title">Beamer Studio</div><div class="brand-detail">Presentation &amp; rehearsal</div></div>
+      </div>
+      <nav class="modes" aria-label="Workspace mode">
+        <button id="standard-mode" type="button" aria-pressed="true">Workspace</button>
+        <button id="rehearsal-mode" type="button" aria-pressed="false">Rehearsal</button>
+      </nav>
+      <div class="utilities">
+        <button class="utility" id="open-presenter" type="button" disabled><svg class="icon"><use href="#i-display"/></svg><span>Present</span></button>
+        <button class="utility" id="open-search" type="button"><svg class="icon"><use href="#i-search"/></svg><span>Search</span></button>
+        <button class="utility" id="open-qa" type="button">Q&amp;A</button>
+        <div class="chrome-actions">
+          <button class="icon-button" id="toggle-theme" type="button" aria-pressed="false" aria-label="Dark appearance" title="Switch to dark appearance"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+          <button class="icon-button" id="open-settings" type="button" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+      <section class="slides-panel" aria-label="Presentation slides">
+        <header class="slide-heading">
+          <div class="slide-label">
+            <span id="slide-group" class="overline"></span>
+            <div id="slide-title" class="slide-title"></div>
+            <div id="slide-subtitle" class="slide-subtitle" hidden></div>
+          </div>
+          <div class="slide-heading-actions">
+            <button class="icon-button navigator-toggle" id="toggle-navigator" type="button" aria-label="Show slide navigator" title="Show slide navigator" aria-expanded="false" aria-controls="slide-navigator">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M5 9h2m-2 3h2m-2 3h2"/></svg>
+              <span>Show navigator</span>
+            </button>
+            <button class="icon-button" id="enter-fullscreen" type="button" aria-label="Enter slide-only mode" title="Slide only (F)"><svg class="icon"><use href="#i-full"/></svg></button>
+          </div>
+        </header>
+        <div class="slide-workbench">
+          <aside class="slide-navigator" id="slide-navigator" aria-label="Slide navigator" hidden>
+            <div class="navigator-tools">
+              <button type="button" id="locate-current" title="Show the current preview">Current</button>
+              <button type="button" data-navigator-search title="Find a slide">Find</button>
+            </div>
+            <div id="navigator-list" tabindex="0" aria-label="Slide previews"></div>
+          </aside>
+        <div class="slide-stage" id="slide-stage">
+          <div class="slide-mount" id="slide-mount">
+            <img class="stage-image" id="slide-a" alt="">
+            <img class="stage-image" id="slide-b" alt="" hidden>
+            <div class="stage-cover" id="stage-cover">Loading presentation…</div>
+          </div>
+          <button class="fullscreen-edge" id="edge-prev" type="button" aria-label="Previous reveal at left edge" disabled><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+          <button class="fullscreen-edge" id="edge-next" type="button" aria-label="Next reveal at right edge" disabled><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+          <button class="fullscreen-exit" id="exit-fullscreen" type="button" title="Exit slide-only mode" aria-label="Exit slide-only mode"><svg class="icon"><use href="#i-close"/></svg></button>
+          <div class="fullscreen-controls" aria-label="Slide-only navigation">
+            <button class="icon-button" id="full-prev" type="button" aria-label="Previous reveal"><svg class="icon"><use href="#i-prev"/></svg></button>
+            <span id="full-position"></span>
+            <button class="icon-button" id="full-next" type="button" aria-label="Next reveal"><svg class="icon"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        </div>
+        <footer class="transport">
+          <button class="preview" id="previous-preview" type="button" title="Go to previous frame">
+            <img alt=""><span class="preview-label">Previous</span>
+          </button>
+          <div class="transport-body">
+            <div class="transport-controls">
+              <button class="icon-button jump" id="previous-frame" type="button" aria-label="Previous frame" title="Previous frame (Shift + Left)"><svg class="icon"><use href="#i-first"/></svg></button>
+              <button class="icon-button step" id="previous-page" type="button" aria-label="Previous reveal" title="Previous reveal (Left)"><svg class="icon"><use href="#i-prev"/></svg></button>
+              <button class="position" id="open-frames" type="button" aria-label="Browse frames" title="Browse frames"><span id="frame-position"></span></button>
+              <button class="icon-button step" id="next-page" type="button" aria-label="Next reveal" title="Next reveal (Right)"><svg class="icon"><use href="#i-next"/></svg></button>
+              <button class="icon-button jump" id="next-frame" type="button" aria-label="Next frame" title="Next frame (Shift + Right)"><svg class="icon"><use href="#i-last"/></svg></button>
+            </div>
+            <div class="progress-track" id="progress-track" role="progressbar" aria-label="Logical frame progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+            <div id="reveal-position" class="reveal-position"></div>
+          </div>
+          <button class="preview" id="next-preview" type="button" title="Go to next frame">
+            <img alt=""><span class="preview-label">Next</span>
+          </button>
+        </footer>
+      </section>
+
+      <div id="divider" class="divider" role="separator" aria-orientation="vertical" aria-label="Slide and script panel width" aria-valuemin="29" aria-valuemax="71" aria-valuenow="55" tabindex="0"><span></span></div>
+
+      <section class="script-panel" aria-label="Speaking script">
+        <header class="script-heading">
+          <div class="script-label"><span class="overline">Speaking script</span><span id="planned-time" class="planned-time"></span></div>
+          <div class="script-tools">
+            <button class="icon-button" id="open-language" type="button" aria-label="Review script language" title="Review script language">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4.5-11L12 16m-7.7-3h6.4m2.3 3 2.3 2.3L21 12"/></svg>
+            </button>
+            <button class="icon-button" id="open-notes" type="button" aria-label="Presenter notes" title="Presenter notes"><svg class="icon"><use href="#i-notes"/></svg></button>
+            <button class="utility edit-button" id="toggle-edit" type="button" aria-pressed="false"><svg class="icon"><use href="#i-edit"/></svg><span>Edit</span></button>
+            <button class="button primary save-script" id="save-script" type="button" disabled>Save</button>
+          </div>
+        </header>
+        <div id="script-alert" class="inline-alert" role="status" hidden><span></span><button id="review-script" type="button">Review</button></div>
+        <aside id="annotation-preview" class="annotation-preview" hidden></aside>
+        <div id="reader" class="reader" tabindex="0" aria-label="Script reader. Use Edit or click the script to edit.">
+          <article id="script-content" class="reading"></article>
+        </div>
+        <div id="edit-panel" class="edit-panel" hidden>
+          <div class="editor-tools">
+            <button class="icon-button" id="undo" type="button" aria-label="Undo" title="Undo"><svg class="icon"><use href="#i-undo"/></svg></button>
+            <button class="icon-button" id="redo" type="button" aria-label="Redo" title="Redo"><svg class="icon"><use href="#i-redo"/></svg></button>
+            <button class="utility" id="find-replace" type="button">Find &amp; replace</button>
+            <span class="editor-hint">Markdown + LaTeX</span>
+          </div>
+          <div class="script-input">
+            <textarea id="script-editor" aria-label="Current frame Markdown and LaTeX source" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+            <div class="spelling-overlay" aria-hidden="true" hidden><div class="spelling-text"></div></div>
+          </div>
+          <div class="editor-preview">
+            <div class="overline">Live script preview</div>
+            <div class="editor-preview-scroll" id="editor-preview-scroll" tabindex="0" aria-label="Formatted script preview">
+              <article class="reading" id="editor-preview"></article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <div class="file-state"><span class="status-dot" id="file-dot"></span><span id="file-status" role="status">Opening script…</span><button class="link-button" id="show-build" type="button" hidden>Slide build</button></div>
+      <div class="presenter-controls" id="presenter-controls" hidden>
+        <button class="link-button" id="audience-status" type="button" aria-label="Audience display settings"><span id="audience-status-text" role="status"></span></button>
+        <button class="utility" id="audience-black" type="button" aria-pressed="false" title="Toggle audience black screen (B)">Black screen</button>
+      </div>
+      <div class="timer" id="timer">
+        <div class="time-stat"><span class="time-label">Frame</span><time id="frame-time" title="Cumulative time on this frame">00:00</time></div>
+        <div class="time-stat total-time"><span class="time-label">Elapsed</span><time id="total-time">00:00</time><span class="time-target" id="time-target"></span></div>
+        <div class="time-controls">
+          <button class="icon-button" id="timer-toggle" type="button" title="Start timer" aria-label="Start timer"><svg class="icon"><use href="#i-play"/></svg></button>
+          <button class="icon-button" id="timer-reset" type="button" title="Reset timer" aria-label="Reset timer"><svg class="icon"><use href="#i-reset"/></svg></button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="format-bar" class="format-bar" hidden>
+    <div class="format-row" role="toolbar" aria-label="Format selected script text">
+      <div class="format-group">
+        <button type="button" data-format="b" aria-label="Bold" title="Bold (Ctrl+B)" aria-pressed="false"><strong>B</strong></button>
+        <button type="button" data-format="i" aria-label="Italic" title="Italic (Ctrl+I)" aria-pressed="false"><i>I</i></button>
+        <button type="button" data-format="u" aria-label="Underline" title="Underline (Ctrl+U)" aria-pressed="false"><u>U</u></button>
+        <button type="button" data-format="s" aria-label="Strikethrough" title="Strikethrough" aria-pressed="false"><s>S</s></button>
+      </div>
+      <div class="format-group">
+        <button type="button" data-color="h" aria-label="Highlight colour" aria-expanded="false" title="Highlight colour"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 2-5 9-9 6 6-9 9-5 2zM10 8l6 6M3 22h18"/></svg></button>
+        <button type="button" data-color="c" aria-label="Text colour" aria-expanded="false" title="Text colour"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 17 7-14 7 14M8 12h8M3 22h18"/></svg></button>
+      </div>
+      <div class="format-group">
+        <button type="button" data-format="z" data-value="-1" aria-label="Decrease local size" title="Decrease local size">−</button>
+        <button type="button" data-format="z" data-value="0" aria-label="Reset local size" title="Reset local size">100%</button>
+        <button type="button" data-format="z" data-value="+1" aria-label="Increase local size" title="Increase local size">+</button>
+      </div>
+      <div class="format-group">
+        <button type="button" data-format="clear" aria-label="Clear formatting" title="Clear formatting"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h15M11 4l-4 13M4 20h9m3-6 5 6m0-6-5 6"/></svg></button>
+        <button type="button" data-format="note" aria-label="Add private rehearsal annotation" title="Add private rehearsal annotation"><svg class="icon"><use href="#i-notes"/></svg></button>
+      </div>
+    </div>
+    <div class="format-palette" data-palette role="group" hidden><span data-palette-label></span><button type="button" data-value="0">Default</button></div>
+    <div class="format-message" data-format-message role="status" hidden></div>
+  </div>
+
+  <dialog id="presenter-dialog" class="dialog" aria-labelledby="presenter-title">
+    <header class="dialog-heading"><h2 id="presenter-title">Presenter View</h2><button class="icon-button" data-close type="button" aria-label="Close Presenter View settings"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body presenter-body">
+      <p>In Windows, press <kbd>Win</kbd> + <kbd>P</kbd> and select <strong>Extend</strong>. Keep this studio on your laptop and move the Audience View to the projector.</p>
+      <p>Click the audience slide or press <kbd>F</kbd> in the audience window to enter fullscreen. If the browser blocks fullscreen, use <kbd>F11</kbd>. Return focus here to advance the slides.</p>
+      <div class="settings-row"><label for="audience-display">Audience display</label><select id="audience-display"><option value="">Place manually</option></select><button class="button" id="detect-displays" type="button">Detect displays</button></div>
+      <p class="muted" id="display-message" role="status"></p>
+      <p class="muted" id="presenter-detail" role="status"></p>
+      <p class="muted" id="presenter-queued" role="status" hidden></p>
+      <button class="button" id="review-live-deck" type="button" hidden>Review slide update</button>
+    </div>
+    <footer class="dialog-footer">
+      <button class="button" id="end-presenter" type="button" hidden>End presentation</button>
+      <a class="button" id="audience-tab" target="_blank" rel="noopener">Open as tab</a>
+      <button class="button primary" id="audience-window" type="button">Open audience window</button>
+    </footer>
+  </dialog>
+
+  <dialog id="apply-live-deck-dialog" class="dialog" aria-labelledby="apply-live-deck-title">
+    <header class="dialog-heading"><h2 id="apply-live-deck-title">Use the rebuilt slides?</h2></header>
+    <div class="dialog-body"><p>The studio and audience will switch to the validated slide revision. If the current frame was removed, the studio selects the frame at its former position or the final frame.</p><p id="apply-live-deck-message" class="muted" role="status"></p></div>
+    <footer class="dialog-footer"><button class="button" data-close type="button" autofocus>Cancel</button><button class="button primary" id="apply-live-deck" type="button">Use rebuilt slides</button></footer>
+  </dialog>
+
+  <dialog id="end-presenter-dialog" class="dialog" aria-labelledby="end-presenter-title">
+    <header class="dialog-heading"><h2 id="end-presenter-title">End presentation?</h2></header>
+    <div class="dialog-body"><p>The audience window will go black. Switch off or disconnect the projector before closing the audience window. Closing it can reveal the Windows desktop.</p></div>
+    <footer class="dialog-footer"><button class="button" data-close type="button" autofocus>Cancel</button><button class="button primary" id="confirm-end-presenter" type="button">End and blank</button></footer>
+  </dialog>
+
+  <dialog id="search-dialog" class="dialog search-dialog" aria-labelledby="search-title">
+    <header class="dialog-heading"><h2 id="search-title">Find a frame</h2><button class="icon-button" data-close type="button" aria-label="Close search"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="search-input" type="search" placeholder="Search titles, numbers, sections or scripts" aria-label="Search titles, numbers, sections or scripts" autocomplete="off"></div>
+    <div class="search-results" id="search-results" aria-label="Matching frames"></div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
+    <header class="dialog-heading"><h2 id="settings-title">Settings</h2><button class="icon-button" data-close type="button" aria-label="Close settings"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body settings-body">
+      <details class="language-settings" id="language-settings">
+        <summary>Language review</summary>
+        <div class="settings-row"><label for="language-locale">Language</label><select id="language-locale" data-language-setting="locale"><option value="en-GB">British English</option><option value="en-US">American English</option></select></div>
+        <div class="settings-checks">
+          <label><input type="checkbox" data-language-setting="liveSpelling"> Flag misspellings as I type</label>
+          <label><input type="checkbox" data-language-setting="liveGrammar"> Flag grammar issues as I type</label>
+          <label><input type="checkbox" data-language-setting="livePunctuation"> Flag punctuation issues as I type</label>
+          <label><input type="checkbox" data-language-setting="spelling"> Include spelling in deliberate review</label>
+          <label><input type="checkbox" data-language-setting="grammar"> Grammar</label>
+          <label><input type="checkbox" data-language-setting="punctuation"> Punctuation and typography</label>
+          <label><input type="checkbox" data-language-setting="style"> Optional wording suggestions</label>
+          <label><input type="checkbox" data-language-setting="automatic"> Update review results as I edit</label>
+          <label><input type="checkbox" data-language-setting="indicators"> Show issue indicator</label>
+          <label><input type="checkbox" data-language-setting="suppressLive"> Suppress automatic review during live presentation</label>
+        </div>
+        <div class="settings-row"><label for="language-word">Personal dictionary</label><div class="language-actions"><input id="language-word" data-language-word maxlength="70" spellcheck="false" autocomplete="off"><button class="utility" type="button" data-language-add>Add word</button></div></div>
+        <div class="language-dictionary" data-language-dictionary aria-label="Personal dictionary entries"></div>
+        <button class="utility" data-language-clear-ignored type="button">Restore ignored suggestions</button>
+      </details>
+
+      <div class="settings-row"><label for="setting-font">Script font size</label><input id="setting-font" type="range" min="15" max="29" step="1"><output id="value-font"></output></div>
+      <div class="settings-row"><label for="setting-line">Line spacing</label><input id="setting-line" type="range" min="1.2" max="2.2" step=".05"><output id="value-line"></output></div>
+      <div class="settings-row"><label for="setting-paragraph">Paragraph spacing</label><input id="setting-paragraph" type="range" min="6" max="30" step="1"><output id="value-paragraph"></output></div>
+      <div class="settings-row"><label for="setting-width">Reading width</label><input id="setting-width" type="range" min="44" max="80" step="1"><output id="value-width"></output></div>
+      <div class="settings-row" id="duration-setting" hidden><label for="setting-duration">Duration in minutes</label><input id="setting-duration" type="number" min="1" max="720" step="1"></div>
+      <fieldset class="visibility"><legend>Workspace controls</legend>
+        <label><input id="setting-previews" type="checkbox"> Frame previews</label>
+        <label><input id="setting-progress" type="checkbox"> Frame progress</label>
+        <label><input id="setting-timing" type="checkbox"> Workspace timer</label>
+        <label><input id="setting-status" type="checkbox"> Saved status</label>
+        <label><input id="setting-annotations" type="checkbox"> Rehearsal annotations</label>
+        <label><input id="setting-rehearsalControls" type="checkbox"> Editing and prep controls during rehearsal</label>
+        <label><input id="setting-slideWheel" type="checkbox"> Scroll on the slide to navigate reveals</label>
+      </fieldset>
+      <div class="settings-links"><button class="button" id="open-guide" type="button">Script guide</button><button class="button" id="open-build" type="button">Slide build</button><button class="link-button" id="reset-settings" type="button">Reset defaults</button><button class="link-button" id="open-exit-studio" type="button" disabled>Exit Application</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="language-dialog" class="dialog" aria-labelledby="language-title">
+    <header class="dialog-heading"><h2 id="language-title">Language review</h2><button class="icon-button" data-close type="button" aria-label="Close language review"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body">
+      <div class="language-actions">
+        <button class="button" type="button" id="language-current">Check current script</button>
+        <button class="button" type="button" data-language-all>Check entire presentation</button>
+        <button class="utility" type="button" data-language-history="undo">Undo current</button>
+        <button class="utility" type="button" data-language-redo>Redo current</button>
+      </div>
+      <p class="language-summary" role="status" data-language-status></p>
+      <div data-language-results></div>
+    </div>
+  </dialog>
+
+  <dialog id="notes-dialog" class="dialog notes-dialog" aria-labelledby="notes-title">
+    <header class="dialog-heading"><h2 id="notes-title">Presenter notes</h2><button class="icon-button" data-close type="button" aria-label="Close notes"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body">
+      <div class="note-context" id="note-context"></div>
+      <div class="note-tabs" aria-label="Note type">
+        <button class="button" data-note="annotation" type="button">Annotation</button>
+        <button class="button" data-note="private" type="button">Private notes</button>
+        <button class="button" data-note="pronunciation" type="button">Pronunciation</button>
+      </div>
+      <div id="note-reading" class="detail-reading reading"></div>
+      <textarea id="note-editor" aria-label="Note source" spellcheck="false" hidden></textarea>
+    </div>
+    <footer class="dialog-footer">
+      <div class="detail-status" id="notes-status" role="status"></div>
+      <button class="button" id="edit-note" type="button">Edit</button>
+      <button class="button primary" id="save-notes" type="button">Save</button>
+    </footer>
+  </dialog>
+
+  <dialog id="qa-dialog" class="dialog qa-dialog" aria-labelledby="qa-title">
+    <header class="dialog-heading"><h2 id="qa-title">Q&amp;A preparation</h2><button class="icon-button" data-close type="button" aria-label="Close Q&amp;A"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="qa-layout">
+      <aside class="qa-sidebar">
+        <button class="button" id="add-question" type="button">+ New question</button>
+        <div id="question-list" class="question-list"></div>
+      </aside>
+      <div id="qa-workspace" class="qa-workspace">
+        <p class="muted" id="qa-empty">Add a question to start preparing your answers.</p>
+        <div id="qa-reading" class="reading" hidden><h3 id="qa-question"></h3><div id="qa-answer"></div></div>
+        <div id="qa-edit-form" hidden>
+          <label for="question-input">Question</label><textarea id="question-input" rows="2" spellcheck="false"></textarea>
+          <label for="answer-input">Answer</label><textarea id="answer-input" rows="9" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <div class="detail-status" id="qa-status" role="status"></div>
+      <button class="button" id="remove-question" type="button" hidden>Remove</button>
+      <button class="button" id="edit-question" type="button" hidden>Edit</button>
+      <button class="button primary" id="save-qa" type="button">Save</button>
+    </footer>
+  </dialog>
+
+  <dialog id="replace-dialog" class="dialog" aria-labelledby="replace-title">
+    <header class="dialog-heading"><h2 id="replace-title">Find &amp; replace</h2><button class="icon-button" data-close type="button" aria-label="Close find and replace"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body replace-body">
+      <p id="replace-scope"></p>
+      <label>Find<input id="find-text" type="text" autocomplete="off"></label>
+      <label>Replace with<input id="replace-text" type="text" autocomplete="off"></label>
+      <label class="replace-option"><input id="replace-math" type="checkbox"> Include LaTeX math</label>
+      <div class="muted" id="replace-count" role="status"></div>
+    </div>
+    <footer class="dialog-footer"><button class="button" id="replace-next" type="button">Find next</button><button class="button primary" id="replace-all" type="button">Replace all matches</button></footer>
+  </dialog>
+
+  <dialog id="review-dialog" class="dialog" aria-labelledby="review-title">
+    <header class="dialog-heading"><h2 id="review-title">Review file changes</h2><button class="icon-button" data-close type="button" aria-label="Close file review"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body" id="review-body"></div>
+    <footer class="dialog-footer">
+      <button class="button" id="keep-drafts" data-close type="button">Decide later</button>
+      <button class="button" id="keep-local" type="button" hidden>Keep my edits</button>
+      <button class="button primary" id="import-file" type="button">Import file</button>
+    </footer>
+  </dialog>
+
+  <dialog id="guide-dialog" class="dialog guide-dialog" aria-labelledby="guide-title">
+    <header class="dialog-heading"><h2 id="guide-title">Script guide</h2><button class="icon-button" data-close type="button" aria-label="Close script guide"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body reading" id="guide-content"></div>
+  </dialog>
+  <dialog id="build-dialog" class="dialog" aria-labelledby="build-title">
+    <header class="dialog-heading"><h2 id="build-title">Slide build</h2><button class="icon-button" data-close type="button" aria-label="Close slide build"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body"><p id="build-message" role="status"></p></div>
+    <footer class="dialog-footer"><button class="button primary" id="rebuild" type="button">Rebuild</button></footer>
+  </dialog>
+  <dialog id="exit-studio-dialog" class="dialog" aria-labelledby="exit-studio-title">
+    <header class="dialog-heading"><h2 id="exit-studio-title">Exit Application</h2></header>
+    <div class="dialog-body">
+      <p id="exit-studio-message"></p>
+      <p id="exit-studio-status" role="status"></p>
+    </div>
+    <footer class="dialog-footer">
+      <button class="button" data-close type="button" id="cancel-exit-studio" autofocus>Cancel</button>
+      <button class="button" id="discard-exit-studio" type="button">Exit Application</button>
+      <button class="button primary" id="save-exit-studio" type="button" hidden>Save and exit</button>
+    </footer>
+  </dialog>
+  <dialog id="studio-exited-dialog" class="dialog" aria-labelledby="studio-exited-title">
+    <header class="dialog-heading"><h2 id="studio-exited-title">Studio closed</h2></header>
+    <div class="dialog-body"><p>You can close this tab. Run the launcher again to start another session.</p></div>
+  </dialog>
+</body>
+</html>

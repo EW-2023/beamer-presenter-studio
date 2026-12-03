@@ -1,0 +1,32 @@
+# Generated revisions, build records, locks and recovery copies
+/assets/*
+!/assets/deck.json
+!/assets/inputs.json
+!/assets/d6f19d4a-1fb9-49c4-9176-7b8997d8c499/
+/assets/d6f19d4a-1fb9-49c4-9176-7b8997d8c499/*
+!/assets/d6f19d4a-1fb9-49c4-9176-7b8997d8c499/*.svg
+!/assets/d6f19d4a-1fb9-49c4-9176-7b8997d8c499/.studio-revision.json
+
+# LaTeX working files and temporary studio files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.tmp
+/.studio-*
+
+# Developer and browser test output
+/node_modules/
+/playwright-report/
+/test-results/
+/.codex/
+/Thumbs.db

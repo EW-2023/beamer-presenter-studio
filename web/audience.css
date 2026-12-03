@@ -1,0 +1,6 @@
+html, body { width: 100%; height: 100%; margin: 0; background: #000; overflow: hidden; }
+body { cursor: none; }
+img, #audience-annotations { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+img { object-fit: contain; }
+#audience-annotations { pointer-events: none; }
+img[hidden], #audience-annotations.hidden { display: none; }

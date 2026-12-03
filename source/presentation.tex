@@ -1,0 +1,71 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage{amsmath,bbm,tikz}
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\title{From Samples to Averages}
+\subtitle{A short example for rehearsal}
+\author{}
+\date{}
+\begin{document}
+% presenter-frame-id: label:opening
+\begin{frame}[label=opening]
+  \titlepage
+\end{frame}
+
+\section{Centres}
+% presenter-frame-id: label:mean
+\begin{frame}[label=mean]
+  \frametitle[The mean]{The arithmetic mean $\overline{x}$}
+  \framesubtitle{A measure of centre}
+  \begin{definition}
+    For \(n\ge1\) and real numbers \(x_1,\ldots,x_n\), define
+    \[
+      \overline{x}:=\frac{1}{n}\sum_{i=1}^{n}x_i.
+    \]
+  \end{definition}
+  \pause
+  For the sample \(1,3,5\), the mean is \(\overline{x}=3\).
+\end{frame}
+
+% presenter-frame-id: label:diagram
+\begin{frame}[label=diagram]{Deviations $x_i-\overline{x}$}
+  \begin{center}
+    \begin{tikzpicture}[x=1.25cm,y=1cm]
+      \draw[->] (0,0)--(6,0);
+      \foreach \x in {1,3,5} {
+        \fill[blue!70!black] (\x,0) circle (2pt);
+        \node[below] at (\x,0) {$\x$};
+      }
+      \draw[thick,blue!70!black] (3,0)--(3,0.8)
+        node[above]{Mean};
+    \end{tikzpicture}
+  \end{center}
+  The deviations from the mean are \(-2,0,2\).
+\end{frame}
+
+\section{Counting}
+% presenter-frame-id: label:indicator
+\begin{frame}[label=indicator]{Counting with $\mathbbm{1}_A$}
+  For a subset \(A\subseteq\mathbb{R}\), define
+  \(\mathbbm{1}_A:\mathbb{R}\to\{0,1\}\) by
+  \[
+    \mathbbm{1}_A(x):=
+    \begin{cases}
+      1 & \text{if }x\in A,\\
+      0 & \text{if }x\notin A.
+    \end{cases}
+  \]
+  \pause
+  The mean of \(\mathbbm{1}_A(x_1),\ldots,\mathbbm{1}_A(x_n)\)
+  is the fraction of sample values in \(A\).
+\end{frame}
+
+% presenter-frame-id: label:summary
+\begin{frame}[label=summary]{Summary}
+  \begin{itemize}
+    \item The mean gives a centre for a finite sample.
+    \item Deviations record each value's signed distance from that centre.
+    \item Averaging indicators gives a fraction.
+  \end{itemize}
+\end{frame}
+\end{document}
