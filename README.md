@@ -2,7 +2,7 @@
 
 Rehearse a Beamer presentation with a private speaking script, upcoming slides and a timer. In live Presenter View, draw on the compiled slide from your laptop. A separate Audience View shows the slide and its public marks or a black screen. The Windows launcher opens the studio in your desktop browser.
 
-This distribution is release candidate **0.1.0-rc.1**. See the [changelog](CHANGELOG.md) and [licensing and dependency notes](THIRD_PARTY_NOTICES.md) before publishing or redistributing it.
+This distribution is release candidate **0.1.0-rc.2**. See the [changelog](CHANGELOG.md) and [licensing and dependency notes](THIRD_PARTY_NOTICES.md) before publishing or redistributing it.
 
 - [Illustrated User Guide (PDF)](Beamer%20Presenter%20Studio%20-%20User%20Guide.pdf)
 - [Setup and migration guide, with optional AI prompts](AI_Setup_and_Migration_Guide.md)
@@ -72,6 +72,15 @@ Reuse compatible installations. The [step-by-step installation guide](AI_Setup_a
 
 Public slide annotations belong to the current live presentation session. They disappear when the presentation ends or the app closes. They are separate from your deck files and from the saved preparation under **Presenter notes**. Check the external display before you present. [Illustrated walkthrough and presenter–audience comparison](Beamer%20Presenter%20Studio%20-%20User%20Guide.pdf).
 
+## Export a rehearsal PDF
+
+1. Open **Settings → Export Rehearsal PDF**. Choose the entire presentation, the current frame, or a custom range such as `3-5, 12, 18-21` in a deck of at least 21 frames. For the bundled sample, use `2-4`. A logical frame can have multiple compiled slide pages. Choose compiled pages when you want exact reveals by page number.
+2. The default pairs each frame's final reveal with its speaking script on a landscape A4 sheet. Choose first or all overlays for a different reveal sequence. The script appears once per frame, with a reference on later reveals. Use the stacked portrait layout for reading on a narrow screen. Long scripts can continue onto additional PDF pages.
+3. Use the saved script or deliberately include the current in-app draft. Exporting a draft leaves the script file as it was. Planned timing, saved private preparation and current committed public ink can be included deliberately. Treat the PDF as private whenever it contains speaking text or private preparation.
+4. Open the preview and check the selection and included material. Select **Print / Save PDF** and use the browser's **Save as PDF** destination. In the file dialog, choose a folder and filename, then save. Open the saved `.pdf` in File Explorer to check the result. You can transfer that file to an authorised device and read it with a PDF viewer offline.
+
+Use the print command from the export preview. If the preview is blocked, allow the Studio's local pop-up or try again. Check A4, orientation, margins and **Headers and footers** if the browser overrides the layout. A cancelled print dialog leaves the rehearsal document available to print again. Export uses the desktop browser and the Studio's existing slide and script resources. Compiled SVGs with masks or filters use high-resolution slide images in the print output to preserve their appearance. The speaking script remains selectable. See the [illustrated walkthrough](Beamer%20Presenter%20Studio%20-%20User%20Guide.pdf).
+
 ## Rebuild, troubleshoot and move
 
 - **The app will not open.** Run the version checks and use the local address the launcher prints. If your first cache needs building, close the studio, open PowerShell in the app folder and run `node tools/prepare.mjs` to see the build result.
@@ -129,7 +138,7 @@ On launch, step through both Opening reveals, then verify the mean frame and its
 
 ## Maintainer checks
 
-Run `node --test` in the application folder. TeX and Poppler are needed for the build and shutdown fixtures. For the optional browser tests, launch a neutral disposable copy with the Windows launcher, set `STUDIO_BROWSER_TEST_URL` to its printed loopback address, and run `node --test tests/annotation-browser.test.mjs tests/presentation-browser.test.mjs`. Use an available Playwright installation and a compatible Chromium browser. The public launcher needs neither Playwright nor npm.
+Run `node --test` in the application folder. TeX and Poppler are needed for the build and shutdown fixtures. For the optional browser tests, launch a neutral disposable copy with the Windows launcher, set `STUDIO_BROWSER_TEST_URL` to its printed loopback address, and run `node --test tests/annotation-browser.test.mjs tests/presentation-browser.test.mjs tests/rehearsal-export-browser.test.mjs`. Use an available Playwright installation and a compatible Chromium browser. The public launcher needs neither Playwright nor npm.
 
 ## Third-party notices
 

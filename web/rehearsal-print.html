@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Rehearsal PDF preview</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/vendor/katex.css">
+  <link rel="stylesheet" href="/script-tools.css">
+  <link rel="stylesheet" href="/rehearsal-print.css">
+  <script type="module" src="/rehearsal-print.js"></script>
+</head>
+<body>
+  <header class="preview-controls">
+    <div>
+      <h1>Rehearsal PDF preview</h1>
+      <p id="preview-status" role="status" aria-live="polite">Waiting for the selected presentation…</p>
+      <p id="print-help" hidden>Choose <strong>Save as PDF</strong>, keep the paper size and orientation shown here, and turn off browser headers and footers if enabled.</p>
+      <p id="math-warning" role="alert" hidden></p>
+    </div>
+    <button id="print-pdf" type="button" disabled>Print / Save PDF</button>
+  </header>
+  <main id="rehearsal-book" aria-label="Rehearsal PDF pages" aria-busy="true"></main>
+</body>
+</html>

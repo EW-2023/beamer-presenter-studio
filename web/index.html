@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/script-tools.css">
   <link rel="stylesheet" href="/review-tools.css">
   <link rel="stylesheet" href="/annotation-tools.css">
+  <link rel="stylesheet" href="/rehearsal-export.css">
   <title>Beamer Presenter Studio</title>
   <script type="module" src="/studio.js"></script>
 </head>
@@ -276,10 +277,54 @@
         <label><input id="setting-rehearsalControls" type="checkbox"> Editing and prep controls during rehearsal</label>
         <label><input id="setting-slideWheel" type="checkbox"> Scroll on the slide to navigate reveals</label>
       </fieldset>
-      <div class="settings-links"><button class="button" id="open-guide" type="button">Script guide</button><button class="button" id="open-build" type="button">Slide build</button><button class="link-button" id="reset-settings" type="button">Reset defaults</button><button class="link-button" id="open-exit-studio" type="button" disabled>Exit Application</button></div>
+      <div class="settings-links"><button class="button" id="open-guide" type="button">Script guide</button><button class="button" id="open-build" type="button">Slide build</button><button class="button" id="open-rehearsal-export" type="button" disabled>Export Rehearsal PDF</button><button class="link-button" id="reset-settings" type="button">Reset defaults</button><button class="link-button" id="open-exit-studio" type="button" disabled>Exit Application</button></div>
     </div>
   </dialog>
 
+  <dialog id="rehearsal-export-dialog" class="dialog" aria-labelledby="rehearsal-export-title">
+    <header class="dialog-heading">
+      <h2 id="rehearsal-export-title">Export Rehearsal PDF</h2>
+      <button class="icon-button" data-close type="button" aria-label="Close rehearsal export"><svg class="icon"><use href="#i-close"/></svg></button>
+    </header>
+    <form>
+      <div class="dialog-body rehearsal-export-body">
+        <fieldset>
+          <legend class="rehearsal-export-legend">Select slides and script</legend>
+          <div class="rehearsal-export-grid">
+            <label>Selection unit <select name="unit" autofocus><option value="frames">Logical frames</option><option value="pages">Compiled pages</option></select></label>
+            <label>Export range <select name="range"><option value="all">Entire presentation</option><option value="current">Current logical frame</option><option value="custom">Custom selection</option></select></label>
+            <label id="rehearsal-custom-row" hidden>Custom range
+              <input name="custom" placeholder="1-5, 8, 12-16" maxlength="2000" autocomplete="off" spellcheck="false"
+                aria-describedby="rehearsal-range-help rehearsal-export-status">
+              <small id="rehearsal-range-help">Separate numbers and ranges with commas.</small>
+            </label>
+            <label>Overlays <select name="overlay"><option value="final">Final overlay</option><option value="first">First overlay</option><option value="all">All overlays</option></select></label>
+            <label>Script version <select name="scripts"><option value="saved">Last saved in this workspace</option><option value="drafts">Current editor content</option></select></label>
+          </div>
+          <p id="rehearsal-export-count" class="muted" aria-live="polite"></p>
+          <div class="rehearsal-export-grid">
+            <label>Page layout <select name="layout"><option value="side-by-side">A4 landscape · Side by side</option><option value="stacked">A4 portrait · Stacked</option></select></label>
+            <label>Slide width <select name="slideShare"><option value="50">50% · Balanced</option><option value="40">40% · More script space</option><option value="60">60% · Larger slide</option></select></label>
+          </div>
+          <figure class="rehearsal-layout">
+            <div id="rehearsal-export-layout-sample" data-layout="side-by-side"><span>Slide</span><span>Script</span></div>
+            <figcaption class="muted">Layout preview. Longer scripts continue on additional pages.</figcaption>
+          </figure>
+          <div class="rehearsal-export-options">
+            <label><input name="timing" type="checkbox"> Include planned times</label>
+            <label><input name="notes" type="checkbox"> Include saved private rehearsal notes</label>
+            <label><input name="ink" type="checkbox"> Include committed public ink from the live session</label>
+          </div>
+          <p class="muted">Private notes appear in the file only when selected. Exporting a draft leaves its saved script unchanged.</p>
+        </fieldset>
+        <p id="rehearsal-export-status" role="status"></p>
+      </div>
+      <footer class="dialog-footer">
+        <button class="button" id="rehearsal-export-cancel" type="button">Cancel</button>
+        <button class="button primary" type="submit">Open print preview</button>
+      </footer>
+    </form>
+  </dialog>
   <dialog id="language-dialog" class="dialog" aria-labelledby="language-title">
     <header class="dialog-heading"><h2 id="language-title">Language review</h2><button class="icon-button" data-close type="button" aria-label="Close language review"><svg class="icon"><use href="#i-close"/></svg></button></header>
     <div class="dialog-body">

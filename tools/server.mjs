@@ -39,9 +39,11 @@ const fileTypes = {
 const publicFiles = new Map([
   ['/', join(web, 'index.html')], ['/favicon.svg', join(web, 'favicon.svg')],
   ['/audience', join(web, 'audience.html')],
+  ['/rehearsal-print', join(web, 'rehearsal-print.html')],
   ...['studio.js', 'documents.js', 'markdown.js', 'studio.css', 'presenter.js', 'presentation-channel.js',
     'audience.js', 'audience.css', 'studio-session.js', 'script-tools.css', 'script-syntax.js', 'bbm.js', 'bbm-metrics.js',
     'annotation-model.js', 'annotation-layer.js', 'annotation-tools.js', 'annotation-tools.css',
+    'rehearsal-export.js', 'rehearsal-export-model.js', 'rehearsal-export.css', 'rehearsal-print.js', 'rehearsal-print.css',
     'formatting.js', 'format-toolbar.js', 'slide-wheel.js', 'slide-navigator.js',
     'review-tools.css', 'language-rules.js', 'language-review.js', 'spelling-editor.js'].map(name => ['/' + name, join(web, name)]),
   ...['katex.js', 'katex.css', 'spelling-words.txt'].map(name => ['/vendor/' + name, join(web, 'vendor', name)]),
@@ -339,6 +341,10 @@ async function handle(req, res) {
     if (route === '/audience') {
       res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; " +
         "connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
+    }
+    if (route === '/rehearsal-print') {
+      res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+        "img-src 'self' blob: data:; font-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
     }
     if (route.startsWith('/api/')) {
       if (sessions.open(route, req, res, generation => generations.has(generation))) return;

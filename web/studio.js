@@ -2,6 +2,7 @@ import { ScriptDocument, PreparationDocument, remapSelection } from './documents
 import { connectStudioSession } from './studio-session.js';
 import { setupNavigatorVisibility, setupSlideNavigator } from './slide-navigator.js';
 import { setupAnnotationTools } from './annotation-tools.js';
+import { setupRehearsalExport } from './rehearsal-export.js';
 
 const $ = id => document.getElementById(id);
 const studio = $('studio');
@@ -737,6 +738,15 @@ on('replace-all', 'click', () => {
 });
 
 on('open-settings', 'click', () => modal('settings-dialog'));
+const rehearsalExport = setupRehearsalExport({
+  dialog: $('rehearsal-export-dialog'),
+  state: () => ({ deck, active, reveal: overlay, script, notes: prep.original.frames,
+    readInk: identity => annotationTools.snapshot(identity), live: presenter?.live, sessionId: session.id }),
+});
+on('open-rehearsal-export', 'click', () => {
+  $('settings-dialog').close();
+  rehearsalExport.open();
+});
 on('toggle-theme', 'click', () => {
   preferences.theme = preferences.theme === 'dark' ? 'light' : 'dark';
   applyAppearance();
@@ -1335,6 +1345,7 @@ async function start() {
     renderScript(true);
     renderPrepStatus();
     $('open-exit-studio').disabled = false;
+    $('open-rehearsal-export').disabled = false;
     statusPoll = setInterval(poll, 650);
   } catch (error) {
     text('stage-cover', error.message);

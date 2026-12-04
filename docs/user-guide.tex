@@ -8,7 +8,7 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{tcolorbox}
 \tcbuselibrary{skins}
-\usepackage[unicode,colorlinks=true,linkcolor=lake,urlcolor=lake,pdftitle={Beamer Presenter Studio - User Guide},pdfsubject={Standalone Windows installation, migration, rehearsal, projection and live slide annotation},pdfauthor={},pdflang={en-GB}]{hyperref}
+\usepackage[unicode,colorlinks=true,linkcolor=lake,urlcolor=lake,pdftitle={Beamer Presenter Studio - User Guide},pdfsubject={Standalone Windows installation, migration, rehearsal PDF export, projection and live slide annotation},pdfauthor={},pdflang={en-GB}]{hyperref}
 \definecolor{ink}{HTML}{14292D}
 \definecolor{lake}{HTML}{145E5A}
 \definecolor{wash}{HTML}{E8F3EF}
@@ -596,6 +596,61 @@ Left / Right, Page Up / Down & Previous or next reveal. Add Shift to jump logica
 \ui{When a shortcut does nothing} \quad Close any dialog and click outside the text editor. Clear a text selection if one is active. Use the visible buttons while checking focus and settings.
 \end{guidebox}
 
+\guidepage{EDIT AND REHEARSE}{Save a rehearsal PDF}{rehearsal-pdf}
+\lead{Take the slides and their speaking scripts along for offline rehearsal. The Studio prepares a separate document and your browser saves it as a PDF.}
+\snapshot{rehearsal-export-settings}{.71\linewidth}{}
+\captext{Export Rehearsal PDF in the standalone Studio, using the neutral sample.}
+\begin{enumerate}
+\item Choose \ui{Settings} $\to$ \ui{Export Rehearsal PDF} from your private workspace. For an offline copy of the full talk, keep \ui{Entire presentation} and \ui{Final overlay}. The default is A4 landscape with the slide and script side by side.
+\item Choose \ui{Open print preview} and review the selected slides, speaking text and optional information. Choose \ui{Print / Save PDF}. In the browser controls choose \ui{Save as PDF} as the destination. Keep A4 and the orientation you chose in Studio. Use the browser's default margins and turn off browser headers and footers if enabled. Check the print preview before saving.
+\item Choose \ui{Save}, then choose your folder and filename in the file dialog. If Windows offers to replace an existing PDF, confirm only if you intend to replace it. Open your saved file in File Explorer and check an equation and the last page. To rehearse on another device, copy the file through an authorised channel and open it with a PDF viewer. The file can be read offline.
+\end{enumerate}
+\href{https://support.google.com/chrome/answer/1069693}{Chrome print instructions}\quad
+\href{https://support.microsoft.com/en-us/edge/print-in-microsoft-edge}{Edge print instructions}
+
+\guidepage{EDIT AND REHEARSE}{Choose frames, reveals and layout}{rehearsal-range}
+\lead{Choose the part of the talk and the slide state you want to rehearse. Review the result in print preview, where the browser paginates the document.}
+\subsection{Define the range}
+\begin{tabularx}{\linewidth}{@{}L{36mm}Y@{}}
+\toprule
+Scope & Example \\
+\midrule
+Entire presentation & Keep the default layout and final overlays to take a complete copy of the talk to a tablet. \\
+Current frame & Go to \emph{The arithmetic mean}, then choose \ui{Current logical frame}. Export its final overlay for the worked example, or choose all overlays to practise the reveal. \\
+Custom range & Choose \ui{Custom selection}. Enter \key{3-5, 12, 18-21} in a deck of at least 21 frames. Try \key{2-4} with the bundled sample. For exact reveals, select \ui{Compiled pages} and enter their page numbers. \\
+\bottomrule
+\end{tabularx}
+\subsection{Choose the slide state and page layout}
+A logical frame is one Beamer frame and its associated script. Compiled pages count each visible reveal separately. For a logical frame choose the first, final or all overlays. For a compiled-page range each number identifies one reveal. The script appears once per frame, with a reference on its later reveals. A long script can span several PDF pages.
+\begin{itemize}
+\item \ui{Side by side} pairs the slide and script in A4 landscape. Widen the script column for long equations. Full-width continuations link back to the slide.
+\item \ui{Stacked} puts the slide above the script in A4 portrait. A continuation page includes a \ui{Back to the slide} link. Open and zoom the saved document on your own phone or tablet before your rehearsal.
+\end{itemize}
+\snapshot[trim=17bp 250bp 17bp 18bp,clip]{rehearsal-export-spread}{.94\linewidth}{}
+\captext{Detail from an actual landscape export. The final reveal of the arithmetic mean frame shows a public label beside the original equation, and the speaking script sits to its right.}
+
+\guidepage{EDIT AND REHEARSE}{Review rehearsal PDF contents}{rehearsal-privacy}
+\lead{Choose the script version and decide what else belongs in the copy. Review the finished PDF before putting it on a shared device.}
+\begin{minipage}[t]{.54\linewidth}\vspace{0pt}
+\subsection{Script, timing and preparation}
+Keep \ui{Last saved in this workspace} for a saved reference. Choose \ui{Current editor content} to rehearse drafts. Export leaves the saved script and open draft as they were. A preview reflects the selection when it was made.
+
+Enable timing to include the app's planned timing where available. For a personal copy, enable private notes deliberately and check the saved notes, pronunciation and private rehearsal annotations you want to include. Share the script and private preparation only with authorised readers.
+
+To rehearse a marked example, enable public annotations during a live session and select the corresponding reveal. The PDF uses completed marks for that reveal. Temporary laser points, draft marks and annotation controls are outside the rehearsal document.
+\end{minipage}\hfill
+\begin{minipage}[t]{.38\linewidth}\vspace{0pt}
+\snapshot[trim=14bp 290bp 13bp 14bp,clip]{rehearsal-export-mobile}{\linewidth}{}
+\captext{Detail from an actual stacked export with a saved private note below the script.}
+\end{minipage}
+\subsection{Check a long mathematical script}
+Read across the page breaks in browser print preview. Inspect the equations, confirm the text resumes and check the last paragraph. Try the other layout or a wider script column if an expression is difficult to read. The script stays selectable. Compiled SVGs with masks or filters use high-resolution images in the PDF to preserve their appearance.
+\snapshot[trim=17bp 203bp 17bp 18bp,clip]{rehearsal-export-continuation}{.87\linewidth}{}
+\captext{The top of an actual continuation page for a long sample script.}
+\begin{guidebox}{sand}{gold}
+\raggedright\ui{If the export stops} \quad Check the selected unit and numbers if a range is rejected. If the preview fails to open, allow the Studio's local pop-up and retry. If browser printing was cancelled, use the print command in the existing preview again. When a slide fails to load, check the current build and open a fresh preview.
+\end{guidebox}
+
 \guidepage{EDIT AND REHEARSE}{Add a private frame note}{private-notes}
 \lead{Use the sample's arithmetic mean frame to try a saved note and an inline rehearsal annotation. Both belong to the same logical frame across its reveals.}
 \begin{enumerate}
@@ -850,6 +905,7 @@ Slide only & Press \key{F}, click the far edges to step, and press \key{Esc} to 
 Appearance & Use the header icon just before \ui{Settings}. \\
 Write & \ui{Edit} then \ui{Save}, or \key{Ctrl+S}. Use \ui{Review} for overlapping external changes. \\
 Rehearse & \ui{Rehearsal}, \ui{Start timer}, notes and Q\&A. \\
+Rehearsal PDF & \ui{Settings} $\rightarrow$ \ui{Export Rehearsal PDF}. Check the preview, then use the browser's \ui{Save as PDF} destination. \\
 Present & \key{Win+P}, \ui{Extend}, \ui{Present} and \ui{Open audience window}. Use \key{B} to blank or restore. \\
 Annotate & Open \ui{Public ink} in the slide panel. Use \ui{Navigate} to resume ordinary navigation. Live marks expire when the presentation ends. \\
 Finish & \ui{End and blank}, disconnect the projector, save and use \ui{Exit Application}. \\

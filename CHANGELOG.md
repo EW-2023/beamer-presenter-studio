@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-rc.2 · 4 December 2026
+
+- Adds Rehearsal PDF Export for selected frames or compiled pages. Choose A4 landscape or stacked portrait, review the layout and use the browser’s Save as PDF destination.
+- Preserves authored script headings, formatting and maths. Continuation pages and overlay references keep scripts readable without duplicating them. Draft text, timing, private preparation and live public ink have explicit controls.
+- Adds illustrated instructions and range, snapshot and browser export regression tests. Export uses the existing desktop browser and bundled rendering assets.
+
 ## 0.1.0-rc.1 · 3 December 2026
 
 - Adds a live public annotation layer with a laser, pen, highlighter, text, shapes, selection and an object eraser. Marks are retained per reveal for the presentation session.

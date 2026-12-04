@@ -673,6 +673,7 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
 
   return {
     update, layout, carryCompatible,
+    snapshot: identity => store.snapshot(annotationStepKey(identity)),
     navigating: () => stage.dataset.inkMode === 'navigate',
     start() { live = true; sessionSerial++; controls.hidden = false; update(); },
     black(value) { black = value; cancel(); update(); },
