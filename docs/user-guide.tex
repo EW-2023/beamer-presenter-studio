@@ -99,47 +99,40 @@
 \tableofcontents
 \vspace{2mm}
 \begin{guidebox}{wash}{lake}
-\ui{First time here?} Start with \hyperref[launch]{Launch the bundled example}. To use your own files, begin with \hyperref[compatibility]{Choose a compatible starting point}.
+\ui{First time here?} Start with \hyperref[launch]{Launch the bundled example}. To use your own files, begin with \hyperref[compatibility]{Choose a compatible starting point}. For help with an error, see \hyperref[trouble-build]{Diagnose startup and builds}.
 \end{guidebox}
-\begin{tabularx}{\linewidth}{@{}L{35mm}Y@{}}
-Workspace & Your slide, thumbnails, speaking text and preparation tools. \\
-Rehearsal & A workspace mode for practising the talk and timing frames. \\
-Audience View & The separate window that displays the compiled slide with public marks or a black screen. \\
-Logical frame & One Beamer frame with its own script, possibly spread over several compiled pages. \\
-\end{tabularx}
 
 \guidepage{GET STARTED}{Launch the bundled example}{launch}
-\lead{Beamer Presenter Studio is a local Windows workspace for compiled slides, a private speaking script and a separate audience window. Try the bundled sample before bringing in your own files.}
-\flow{\textbf{1. Place}\\Extract the full folder to a writable local location.}{\textbf{2. Check}\\Install Node.js and check whether the deck needs a build.}{\textbf{3. Open}\\Double-click the Windows launcher in File Explorer.}{\textbf{4. Practise}\\Advance the slides, start the timer and try Audience View.}
+\lead{Beamer Presenter Studio opens your slides and speaking script on your Windows computer. An optional second window shows the audience the slide. Try the included sample first.}
+\flow{\textbf{1. Copy}\\Put the complete app folder in a place you can save files.}{\textbf{2. Check}\\Check for Node.js and see if the sample needs building.}{\textbf{3. Open}\\Double-click the Windows launcher in File Explorer.}{\textbf{4. Practise}\\Advance the slides, start the timer and try Audience View.}
 \subsection{First run}
 \begin{enumerate}
-\item If the app arrived as an archive, use \ui{Extract All} in File Explorer. Open the extracted \key{Beamer Presenter Studio} folder. Turn on file name extensions so \key{.cmd}, \key{.tex} and \key{.md} are visible. The studio itself needs no installer.
-\item Check the \hyperref[install]{prerequisites}. The bundled sample opens from a prepared cache with Node.js and a browser. A cache-free copy needs TeX and both Poppler commands.
-\item Double-click \key{Launch Presenter Studio.cmd}. If the browser does not open, use the local address printed by the launcher. A cache-free build can take a few minutes.
-\item Look for \emph{From Samples to Averages}, with the slide and its speaking script in the same workspace. Advance to the arithmetic mean frame and step through its reveals. Its speaking text follows the logical frame.
-\item Choose \ui{Edit} at the script header. In a practice copy, type a short line, inspect the preview and click \ui{Save} or press \key{Ctrl+S}. To preserve your sample wording, undo the edit before saving. See \hyperref[edit]{Edit and review speaking text}.
-\item Try \ui{Rehearsal} and \ui{Start timer}. Choose \ui{Present}, then \ui{Open audience window}. Return focus to the studio and advance again.
-\item Choose \ui{End presentation}, then \ui{End and blank}. Close the audience window. Save any work and choose \ui{Settings} then \ui{Exit Application}.
+\item Press \key{Win+E} to open File Explorer. If you received a ZIP file, right-click it, choose \ui{Extract All} and select a folder you can write to, such as Documents. Open the complete extracted app folder. In Windows 11, choose \ui{View} $\to$ \ui{Show} $\to$ \ui{File name extensions} to see endings such as \key{.cmd}.
+\item Check the \hyperref[install]{required software}. The sample may include saved slide pages, called a cache. Those pages open with Node.js and a browser. If your copy has to make the pages, it also needs TeX and both Poppler tools.
+\item Double-click \key{Launch Presenter Studio.cmd}. If no tab opens, copy the address beginning \key{http://127.0.0.1:} from the launcher into your browser's address bar and press \key{Enter}. A first build can take a few minutes. If the launcher reports an error, see \hyperref[trouble-build]{Diagnose startup and builds}.
+\item Look for \emph{From Samples to Averages}. Click outside the speaking text and use the right arrow to reach \emph{The arithmetic mean}. Tap it again for the next reveal. The speaking text stays with the frame.
+\item For an optional edit in a practice copy, choose \ui{Edit} above the script. Type a line, read the preview and choose \ui{Save}. Use \ui{Undo} to reverse the edit if you want the original wording, then save. See \hyperref[edit]{Edit and review speaking text}.
+\item Choose \ui{Rehearsal} and \ui{Start timer}. Choose \ui{Workspace} to bring back \ui{Present} and \ui{Settings}. The timer keeps running. Choose \ui{Present} then \ui{Open audience window}. Click back in the studio and advance to see the audience slide follow.
+\item In the studio footer, choose \ui{Audience synchronised} to reopen the audience controls. Choose \ui{End presentation} then \ui{End and blank}. Close the audience window, save any drafts you want to keep and choose \ui{Settings} then \ui{Exit Application}.
 \end{enumerate}
 \begin{guidebox}{wash}{lake}
 \ui{Ready to move on} \quad You can see the sample slide, read the script, navigate a reveal, open a second window and exit normally.
 \end{guidebox}
 \subsection{Before the first launch}
-\checkline{Folder extracted and writable, with the launcher beside \key{tools/}.}
-\checkline{Node.js and a desktop browser ready. For a first build, TeX and Poppler also ready.}
-\checkline{The sample source and script are present under \key{source/}.}
+\checkline{Open the complete folder, with the launcher beside the \key{tools} folder.}
+\checkline{Check for Node.js and a desktop browser. Check TeX and Poppler if you need a build.}
 
 \guidepage{GET STARTED}{Install the prerequisites}{install}
 \begin{tabularx}{\linewidth}{@{}L{38mm}Y@{}}
 \toprule
-To open a prepared deck & Windows 11 x64 was verified with a current Chromium browser. Node.js 20 or later is required. Windows 10 and Windows on Arm remain unverified. For a fresh installation, choose a currently supported Node.js LTS release. The Windows launcher looks for \key{node.exe} on PATH. \\
-To build or rebuild & A TeX distribution with the project's selected engine, Beamer and all project packages. The bundled deck uses \key{amsmath}, \key{bbm} and TikZ/PGF, with the Madrid theme. Both Poppler commands, \key{pdftocairo} and \key{pdftotext}, must be discoverable. \\
-For special sources & XeLaTeX or LuaLaTeX and required fonts when selected. BibTeX or Biber when the project uses a bibliography backend. \\
-Bundled with the studio & Sample source and prepared slides, the browser interface, KaTeX, script fonts and a spelling word list. The launcher requires no npm installation or account. \\
+To open saved slides & Node.js 20 or later runs the service that reads and saves the app's files on your computer. The Windows launcher opens the interface in your browser. Windows 11 x64 with a current Chromium browser was verified. Windows 10 and Windows on Arm remain unverified. This release supplies a Windows launcher only. \\
+To make slide pages & A TeX distribution is a bundle of tools that turn the \key{.tex} files into a PDF. It needs the deck's particular compiler, Beamer, packages and fonts. The sample uses pdfLaTeX, \key{amsmath}, \key{bbm}, TikZ/PGF and the Madrid theme. Poppler supplies the two tools that turn PDF pages into slide images and read their text. \\
+If your deck needs them & XeLaTeX or LuaLaTeX for projects that select those compilers. BibTeX or Biber prepares references if your project uses it. \\
+Already included & Sample files, the browser interface, KaTeX for script maths, script fonts and a spelling word list. Node.js can run the app without an npm setup or an account. \\
 \bottomrule
 \end{tabularx}
 \subsection{Check from a fresh PowerShell window}
-PATH is the Windows search list for executables. Open \ui{PowerShell} from the Start menu. Paste each line separately. Open a new window after adding tools to PATH.
+Press the Windows key, type \ui{PowerShell}, and open the result. PowerShell is a window for typed instructions. Copy one line at a time, paste it after the prompt and press \key{Enter}. PATH is the list of folders Windows searches for a program when you type its name.
 \begin{Source}
 node --version
 pdflatex --version
@@ -148,7 +141,7 @@ pdftotext -v
 kpsewhich beamer.cls
 kpsewhich bbm.sty
 \end{Source}
-An unknown command means PowerShell could not resolve that name. Check whether the tool is installed and where it lives before installing a second copy. An empty \key{kpsewhich} result means the package is unavailable to the selected TeX installation. The build commands above are for the sample. Also check the engine, packages, fonts and bibliography tool your own deck uses.
+The first four checks print versions, such as \key{v24.0.0} for Node.js. The last two print paths to the TeX files. A command error or a missing path is a reason to find the installed copy before adding software. Open a new PowerShell window after a permanent PATH change. For your own deck, check its compiler, packages and fonts too.
 \subsection{Identify the copy Windows uses}
 \begin{Source}
 where.exe node
@@ -162,15 +155,15 @@ Compare the reported directories to the installation you intend to use. A full e
 \end{guidebox}
 
 \guidepage{GET STARTED}{Manual setup on Windows}{manual-setup}
-\lead{Reuse working tools. You can put each missing tool in a location you choose, keeping the executable and its supplied support files together.}
+\lead{Run the checks on the previous page first. If they pass, start the studio. Install only the missing tools and keep each tool's supplied files together.}
 \begin{enumerate}
-\item \ui{Node.js}. Use the \href{https://nodejs.org/en/download}{official Node.js downloads}. Match the Windows package to your system architecture in \ui{Settings} $\to$ \ui{System} $\to$ \ui{About}. Choose an LTS installer and review its options and destination, or extract the Windows ZIP somewhere you can write. The ZIP needs its own PATH entry or a temporary PATH as below. Confirm \key{node --version}.
-\item \ui{TeX}. If your existing distribution can compile the deck, use it. Otherwise, obtain the Windows installer from the \href{https://ctan.org/tex-archive/systems/texlive/tlnet}{TeX Live installation files}. Start the installer and review the destination, package scheme, estimated space and PATH option. Choose a directory that you can write to. Follow the \href{https://tug.org/texlive/doc/texlive-en/texlive-en.pdf}{TeX Live manual} if you need a per-user installation. If a package is missing, install it through your distribution's package manager and repeat the check. Compile the original deck in its regular editor first.
-\item \ui{Poppler}. Recheck both commands after installing TeX. Some Windows TeX Live installations already include them. The \href{https://poppler.freedesktop.org/}{Poppler upstream site} provides source releases. If you need prebuilt Windows utilities, use a trusted package source approved for your machine, such as the \href{https://anaconda.org/conda-forge/poppler}{conda-forge Poppler package} in an existing Conda setup. Check both executables. If using an approved portable build, extract the complete package, locate its executable directory and keep its DLLs with it.
-\item \ui{Launch}. In a fresh PowerShell, repeat the checks on the previous page, then open the launcher. On a managed computer ask the administrator to provide a missing tool or approve the chosen location.
+\item \ui{Node.js}. Open the \href{https://nodejs.org/en/download}{official Node.js download page}. In Windows \ui{Settings}, open \ui{System} then \ui{About} and look for \ui{System type}. Choose the matching Windows long-term support (LTS) installer. Open the download, review its location and options, and follow its prompts. For the ZIP option, use \ui{Extract All} and locate \key{node.exe}. Check it from a new PowerShell window.
+\item \ui{TeX}. Use any installed distribution that compiles your deck. Otherwise, obtain the Windows installer from the \href{https://ctan.org/tex-archive/systems/texlive/tlnet}{TeX Live installation files}. Open the installer and review its destination, package selection, disk space and PATH option. The \href{https://tug.org/texlive/doc/texlive-en/texlive-en.pdf}{TeX Live manual} explains per-user installation. If the build names a missing package, add that package through your TeX distribution's package tool. Open the original deck in its usual editor, use the build command that normally creates its PDF, then open that PDF and check the slides.
+\item \ui{Poppler}. Check both commands again after installing TeX. Some Windows TeX Live installations include them. The \href{https://poppler.freedesktop.org/}{Poppler project} supplies source releases. For ready-to-use Windows tools, use an approved package source, such as \href{https://anaconda.org/conda-forge/poppler}{conda-forge Poppler} when Conda is already installed. If using an approved portable ZIP, extract it all, find the folder containing the two \key{.exe} files and keep the supplied support files beside them.
+\item \ui{Managed or offline computer}. Ask the administrator to provide a missing tool or approve the location. On a connected computer, prepare an approved copy of the installers, packages and fonts you need. Before a talk, check a real build on the computer you will use.
 \end{enumerate}
 \subsection{Use a temporary PATH for custom locations}
-Open PowerShell from the app folder by typing \key{powershell} in File Explorer's address bar. In the following example replace all three sample directories with your actual executable directories, or omit one already on PATH.
+Open the folder containing the launcher in File Explorer. Click its address bar, type \key{powershell} and press \key{Enter}. Replace the example folders with the actual folders containing the program files. Omit entries already on PATH. Paste and run one line at a time.
 \begin{Source}
 $toolDirs = 'D:\Tools\Node', 'D:\Tools\TeX\bin\windows', 'D:\Tools\PDF\bin'
 $env:Path = ($toolDirs -join ';') + ';' + $env:Path
@@ -178,28 +171,68 @@ where.exe node
 where.exe pdftocairo
 & '.\Launch Presenter Studio.cmd'
 \end{Source}
-This change applies to this PowerShell window and its child processes. For ordinary File Explorer launches, use the Windows \ui{Edit environment variables for your account} dialog to add the needed executable directories to your user Path. Review existing entries and keep them. Open a fresh terminal to verify.
+This changes the search list for this PowerShell window and programs it starts. For a lasting change to your own account, search Windows for \ui{Edit environment variables for your account}. Select your user \ui{Path}, choose \ui{Edit} then \ui{New}, and add one missing program folder per entry. Keep the existing entries. Confirm the dialogs and repeat the version and \key{where.exe} checks in a new PowerShell window.
 
 \guidepage{GET STARTED}{Get optional help with setup}{ai-setup}
-\lead{Use the manual steps yourself or ask an AI assistant to guide you. The studio runs without an AI service.}
+\lead{AI assistance is optional. You can install tools, prepare files, rehearse and present by following the manual steps in this guide, with no AI account, subscription or access key.}
+\subsection{Choose an assistant by what it can do}
 \begin{tabularx}{\linewidth}{@{}L{39mm}Y@{}}
 \toprule
-Who can act & How to start \\
+Interface & What it can use \\
 \midrule
-Local coding agent & Open the app folder in a desktop coding agent with local file and terminal access. Ask it to report what is installed, which files it can see and which commands it plans to run. Request a read-only inventory before any setup or migration. Tool access depends on the permissions you grant. \\
-Web-based assistant & Use the web prompt and provide only neutral examples or sanitised error excerpts you choose to share. Run the checks yourself, paste the relevant output and review any files it returns before copying them into a working folder. Treat a download or proposed command as something to inspect locally. \\
+Desktop coding agent & May inspect the selected folder, propose file edits and run commands if its tools and permissions allow. Confirm its scope before it reads project files. \\
+Terminal-based agent & A separate AI program you start from a typed command. When installed and authorised, it can work from the current folder and may run checks. Ordinary PowerShell alone accepts commands, so enter AI prompts only in the agent's conversation. \\
+Editor assistant & An AI panel inside a text or code editor. Depending on its mode, it may see only the open file, the whole folder, or a terminal. Use the local prompt only when the relevant access is available. \\
+Browser or mobile chat & Works from information you type, paste or deliberately attach. If file tools are available, it may return an assessment or downloadable draft. You run Windows commands and validate the output yourself. \\
 \bottomrule
 \end{tabularx}
-\subsection{Start with evidence and keep control}
-\begin{enumerate}
-\item State whether you only need the sample or need to build your own deck. Give the operating system, tool results, preferred folders and the local task. Keep credentials, personal paths, private notes and unpublished content out of uploads and shared logs.
-\item Ask the assistant to reuse suitable installations. Keep your original presentation and script authoritative, and ask for the least invasive option and an explicit validation plan.
-\item Review the exact action and destination before authorising installation, update, uninstallation, environment-variable or system changes, or elevated actions. A local agent needs explicit approval for those actions. In a browser chat, you remain responsible for local actions and file transfers.
-\item After any approved action, repeat the prerequisite checks and launch the sample. Then follow the \hyperref[custom]{custom-theme walkthrough} with your own copy. Successful launch from cache verifies viewing; use a real rebuild to verify the build tools.
-\end{enumerate}
+\subsection{Check access and privacy first}
+An app installed on your computer can still send file text or tool results to its AI provider. Local file access tells you where a file lives. It does not tell you where the AI processes it. Check the tool's data settings and your organisation's rules before sharing material. Use an invented slide and script or replace sensitive names, paths and text in a separate copy. Remove credentials, access tokens, private notes and unpublished work from files and logs you share.
 \begin{guidebox}{wash}{lake}
-\ui{Ready-to-copy prompts} \quad Open \promptfile{} next to \key{README.md}. It contains the full local-agent and web-assistant prompts for setup, assessment, migration and verification. The section \ui{Neutral compatibility reference} gives testable examples and limits.
+\ui{Keep control of changes} \quad Start with inspection that leaves files and settings as they are. Read the destination and effect before approving installations, updates, removals, PATH or other settings changes, administrator access, or meaningful losses during conversion.
 \end{guidebox}
+
+\guidepage{GET STARTED}{Copy and send a prompt}{ai-copy}
+\lead{A prompt is the message you give the AI. Open \promptfile{} beside the launcher and \key{README.md}. It contains the full prompts and can be read offline.}
+\subsection{Copy one complete block}
+\begin{enumerate}
+\item In File Explorer, find the Markdown guide. View it in a Markdown reader or use \ui{Open with} and choose Notepad. Find \ui{Copy a prompt} and the required number on the \hyperref[ai-prompts]{next page}. Use the block's copy button if available. In Notepad, select the text between the lines marked \key{\textasciitilde\textasciitilde\textasciitilde text} and \key{\textasciitilde\textasciitilde\textasciitilde}, then press \key{Ctrl+C}. Leave out the marks and the heading.
+\item Paste with \key{Ctrl+V} into a new AI conversation or a temporary private text file first. Replace each label in square brackets, including the brackets, with your own value. Preserve backslashes, other punctuation, code lines and indentation. Use \key{none} for an optional item you lack or withhold. Review the message and attachments, then use the assistant's send control.
+\end{enumerate}
+\subsection{Start the conversation in your chosen interface}
+\begin{enumerate}
+\item \ui{Desktop coding agent}. Use the app's project or folder selection control and select the folder containing \key{Launch Presenter Studio.cmd}. Confirm the path shown. Give only the locations of the working copies you want reviewed. Paste into a new conversation and ask for an inventory of readable paths and a plan before edits.
+\item \ui{Terminal agent}. In File Explorer, open the folder containing the launcher. Click the address bar, type \key{powershell} and press \key{Enter}. Type your already installed agent's launch command from its own instructions and press \key{Enter}. Wait for the agent to ask for a message. Paste the prompt there. If the agent cannot open the required folders, use a neutral sample or the browser-chat route.
+\item \ui{Editor assistant}. Open the whole working folder in your editor, then open its AI chat panel. Check which open files or folder it includes and whether it can run commands. Paste the prompt into the chat panel. Review suggested edits before using the editor to accept any of them.
+\item \ui{Browser or mobile chat}. Start a new conversation. If attachments are supported, add the relevant guide excerpt and sanitised source, script, reference PDF or error text. On mobile, select and copy the prompt from a local copy of the guide, then paste into the message box. If uploads are unavailable, paste only the minimum safe excerpt. Download any returned material to a new working folder. Open it on Windows and check it in the studio before adopting it.
+\end{enumerate}
+
+\guidepage{GET STARTED}{Choose and verify a prompt}{ai-prompts}
+\begin{tabularx}{\linewidth}{@{}L{45mm}Y@{}}
+\toprule
+Prompt number & What to give the assistant and what to expect \\
+\midrule
+1. Local setup & App folder, Windows version and preferred install location. Expect a read-only tool inventory and the smallest setup plan. Approve each consequential change explicitly. \\
+2. Web setup & Windows version, version-check results and the first useful error. Expect checks or instructions you can run yourself. \\
+3. Local compatibility & App folder, separate deck and script copies, a reference PDF and a distinct output folder. Expect a compatibility report or adaptations you approve and can review. \\
+4. Web compatibility & Authorised, sanitised source files, script and reference pages. Expect an assessment, proposed changes or downloadable files where supported. \\
+5. Diagnose or validate & First error or visible symptom, tool versions, a small example that shows the problem and the expected result. Ask for a focused check and a clear record of what was verified. \\
+\bottomrule
+\end{tabularx}
+\subsection{Replace the bracketed labels}
+\key{[APPLET\_DIRECTORY]} is the folder containing the launcher. The original presentation and script labels refer to your input folder and notes file. Use paths only for an authorised local agent. For web chat, identify the uploaded names. The preferred installation directory is where a missing tool may go with your approval. The output directory is a separate folder for results. Give the operating system and any extra requirements in the fields that ask for them.
+\subsection{Short prompt for a first diagnosis}
+\begin{Source}
+Help me diagnose Beamer Presenter Studio on [OPERATING_SYSTEM].
+I expect [EXPECTED_RESULT]. Instead I see [SYMPTOM_OR_FIRST_ERROR].
+Use only the neutral evidence I give you. Inspect existing tools
+before proposing installation. Keep this read-only. Preserve my
+slides, maths, script, layout and originals. Ask before installs,
+updates, removals, PATH, system or permission changes. Propose one
+safe next check and its expected result. If you cannot run it, say
+so and give me steps to run it. Separate observations from guesses.
+\end{Source}
+Run the version checks again after an approved setup change, launch the sample, then build a working copy if you need to verify TeX and Poppler. For a migration, use \hyperref[verify-migration]{Verify before adopting}. Ask which commands ran, what output was observed and what still needs your own check.
 
 \guidepage{GET STARTED}{Know the workspace}{interface}
 \snapshot{workspace}{\linewidth}{%
@@ -218,6 +251,7 @@ Web-based assistant & Use the web prompt and provide only neutral examples or sa
 \begin{guidebox}{paper}{lake}
 \ui{Scroll where you intend to act.} On wide windows, the navigator and script scroll independently. On narrow windows, the script follows the slide in the page. Enable or disable slide-wheel navigation in \ui{Settings}.
 \end{guidebox}
+\ui{Frame and reveal} \quad A frame is one slide idea. Each step that uncovers more of it is a reveal and has its own PDF page. The speaking script stays with the frame across those reveals.
 
 \guidepage{PREPARE SOURCES}{Know the folder}{folder}
 \lead{Keep the source and preparation files with the installation that owns them. The studio builds and retires slide resources under \key{assets/}.}
@@ -225,6 +259,7 @@ Web-based assistant & Use the web prompt and provide only neutral examples or sa
 Beamer Presenter Studio/
   Launch Presenter Studio.cmd
   README.md
+  AI_Setup_and_Migration_Guide.md
   Beamer Presenter Studio - User Guide.pdf
   source/
     presentation.tex
@@ -240,9 +275,9 @@ Beamer Presenter Studio/
 \end{Source}
 \begin{tabularx}{\linewidth}{@{}L{35mm}Y@{}}
 \toprule
-Edit and back up & \key{source/} contains the main Beamer file, included files, themes, packages, graphics, fonts, bibliographies and speaking script. \key{data/Preparation.json} holds saved notes, pronunciation, annotations and Q\&A. \\
-Managed by the studio & \key{assets/} contains the compiled pages, mapping data, recognized build inputs and last-valid script. It can contain private text and images even when the original source is elsewhere. The standalone edition reads frame IDs from the sources and its deck state. \\
-Keep with the launcher & \key{tools/} contains the local service and build tools. \key{web/} contains the browser interface and vendor assets. \key{tests/} contains maintainer regressions. Keep licence notices alongside bundled components. \\
+Edit and back up & Open \key{source} in File Explorer to find the slide and script files. Keep graphics, fonts and other project files in their original arrangement. Back up \key{data/Preparation.json} for saved notes, pronunciation, annotations and Q\&A. Use Studio's own controls to edit them. \\
+Managed by the studio & \key{assets/} holds slide pages, information that connects pages to frames, and previous valid material. It may include private images or writing. Leave the folder to the app during use and review it before sharing a copy. \\
+Keep with the launcher & \key{tools/} runs the app on your computer. \key{web/} holds the interface files your browser displays. \key{tests/} contains checks for maintainers. Keep licences with the supplied components. \\
 Documentation & \key{README.md} provides quick setup. \promptfile{} contains reusable prompts and the compatibility reference. \key{docs/} contains this guide's editable source, screenshots and build instructions. \\
 \bottomrule
 \end{tabularx}
@@ -256,32 +291,32 @@ Documentation & \key{README.md} provides quick setup. \promptfile{} contains reu
 \toprule
 What you have & Safest route \\
 \midrule
-Compatible Beamer and Markdown & Copy the correctly structured source set into a fresh app copy. Use existing unique labels and script associations. Compare the original hashes and first build. \\
-Beamer with a custom theme, class, fonts or inputs & Keep the original class, theme, styles, assets and directory relationships. Use the original engine when supported. Inspect dependencies and map frames in a disposable copy. \\
-Beamer with no script & Build and check the slides first. Add your own wording if desired. Prepare one Markdown section per scripted frame and link it with stable identifiers. \\
-Existing notes, Word, plain text or Markdown with different organisation & Keep the original. Convert only syntax needed for the supported Markdown representation in a copy. Keep local emphasis, paragraph order, math and the frame links. Check unsupported rich text before adopting the result. \\
-PowerPoint, Keynote, Google Slides or another presentation format & There is no native import. Keep the native file for editing and delivery fidelity. If you choose a static path, export a PDF or images for a Beamer wrapper. Reconstruct editable Beamer only if needed and after reviewing likely losses. \\
-PDF or image-only slides & The PDF or images remain your reference. A Beamer wrapper can present static pages after compatibility testing. It cannot recover editable source, overlay semantics, animations, links or notes automatically. \\
+Compatible Beamer and Markdown & Copy the full set into a fresh app folder. Keep its labels and script links. Compare the original and working files and build once. \\
+Custom Beamer or several source files & Keep the deck's theme, fonts, images and files in the same relative locations. Use its usual compiler when supported. Try the \hyperref[custom]{custom-theme example}. \\
+Beamer with no script & Build and check its slides. If you want speaking text, write one \hyperref[markdown]{script section} per frame that needs it. \\
+Word, plain text or differently organised notes & Keep the original and adapt a copy. Preserve words, emphasis, paragraphs and maths. Test how the studio displays formatted text and identify Word features that need to remain in the original. \\
+PowerPoint, Keynote or Google Slides & Keep the editable presentation and keep speaker notes separately. You may export slides as PDF or images and test them inside a small Beamer file. Review any loss of reveal steps, animation, media or links before choosing this route. \\
+PDF or image-only slides & Use the original as the visual reference. A small Beamer file can display each static page. Recovering editable content, animations and notes requires a separate source or reviewed reconstruction. \\
 \bottomrule
 \end{tabularx}
 \subsection{Use the least invasive route first}
 \begin{enumerate}
 \item \ui{Direct use}. Retain source and script byte for byte when they already work.
-\item \ui{App setup}. Select the intended main file through documented folder placement, filename priority and tool discovery. Reuse available dependencies.
-\item \ui{Technical adaptation}. Add only required metadata, encoding changes or syntax in a separate working copy. Preserve prose and slide design.
-\item \ui{Conversion}. Compare static rendering, reconstruction and continued use of the native app. Document affected features, causes and alternatives. Get explicit approval before adopting any consequential difference.
+\item \ui{App setup}. Put the full deck in \key{source/} and follow \hyperref[beamer]{the main file and compiler checks}. Reuse available tools.
+\item \ui{Technical adaptation}. In a separate copy, add only the tags, file encoding or syntax that the studio needs. Preserve prose and slide design.
+\item \ui{Conversion}. Compare a static copy, an editable reconstruction and continued use of the original app. Record what differs and get explicit approval before accepting a significant change.
 \end{enumerate}
 For a reusable specification and complete prompts see \promptfile{}. Use \hyperref[verify-migration]{Verify before adopting} before relying on any migrated presentation.
 
 \guidepage{PREPARE SOURCES}{Prepare a compatible Beamer file}{beamer}
-\lead{Start with a top-level main document and literal frame environments. Put supporting files under \key{source/} and preserve their relative paths.}
+\lead{Beamer is a LaTeX tool for making slides from text files. A compiler reads those files and makes the PDF. Start with the main \key{.tex} file in \key{source/} and keep supporting files in their usual subfolders.}
 \flow{\textbf{Main file}\\Use \texttt{presentation.tex} in the source folder.}{\textbf{Local inputs}\\Keep graphics, styles and included files under source.}{\textbf{Compilation}\\Choose the engine and install its packages and fonts.}{\textbf{Mapping}\\Validate each frame against the compiled navigation data.}
 \subsection{Discovery and compiler}
-The studio finds a single top-level \key{.tex} document with a Beamer document class and a document environment. A local top-level wrapper class can qualify if it declares \key{LoadClass} or \key{LoadClassWithOptions} for Beamer. If several main files qualify, \key{presentation.tex} takes precedence. Keep one active main file to make discovery predictable.
+The main file normally declares Beamer with \verb|\documentclass{beamer}| and contains \verb|\begin{document}|. A local class file that loads Beamer with \verb|\LoadClass| or \verb|\LoadClassWithOptions| can work too. If several candidates qualify, \key{presentation.tex} takes precedence. To find out what opened, choose \ui{Settings} then \ui{Slide build}.
 \begin{Source}
 % !TeX program = xelatex
 \end{Source}
-Put one directive on its own line within the first 15 physical lines. Accepted engines are \key{pdflatex}, \key{xelatex} and \key{lualatex}. pdfLaTeX is the standalone default. Select only an engine installed locally. Font names and package availability depend on that engine and your TeX setup.
+If your deck ordinarily uses XeLaTeX, open a working copy of its main file in your TeX editor or Notepad and add the line above within the first 15 lines. Save and rebuild. The accepted compiler names are \key{pdflatex}, \key{xelatex} and \key{lualatex}. pdfLaTeX is the default. Check that the selected compiler is installed.
 \subsection{Source structure and dependencies}
 \begin{itemize}
 \item Save TeX and Markdown as plain UTF-8. Use \verb|\input{sections/intro}| or \verb|\includegraphics{images/sample.pdf}|. Local references are relative to the main file. The build copies discovered files to a temporary folder. Avoid absolute paths, junctions outside the tree, macro-built filenames and shell-escape dependencies.
@@ -291,14 +326,14 @@ Put one directive on its own line within the first 15 physical lines. Accepted e
 \end{itemize}
 
 \guidepage{PREPARE SOURCES}{Write the speaking script}{markdown}
-\lead{Save a plain UTF-8 \key{source/script.md}. Use one second-level heading and one single-line association comment for each scripted frame.}
+\lead{Markdown is plain text with small formatting marks. For example, \key{**important**} becomes bold. In a working copy, open \key{source/script.md} in Notepad, or use Studio's own editor for a script already linked to frames.}
 \begin{Source}
 ## Opening [0:20]
 <!-- presenter-script-id: s-0f573da5-2d02-4ae2-8c1e-5610bb340d50 frame: f-opening -->
 
 Welcome the audience. Advance once for the example.
 \end{Source}
-The comment belongs on the very next line, with no blank line or text before it. The app reads that metadata and keeps it out of rendered speaking text. A document-level heading and preface before the first section can serve as reference material. Inside a speaking section, use \verb|###| for subheadings. A new top-level \verb|#| heading ends the current speaking section.
+Type \verb|## | before the heading and put the link comment on the very next line. Replace the example IDs using \hyperref[identity]{the next page} and add your speaking text below. Keep the filename \key{script.md} and save as UTF-8, which preserves accents and symbols. The comment tells the studio which frame uses the section. It stays out of the displayed script. Use \verb|###| within a section. A new top-level \verb|#| heading ends it.
 \subsection{Supported writing tools}
 \begin{tabularx}{\linewidth}{@{}L{37mm}Y@{}}
 \toprule
@@ -319,7 +354,7 @@ An indicator such as $\mathbbm{1}_A$ takes values 0 or 1.
 \overline{x}=\dfrac{1}{n}\displaystyle\sum_{i=1}^{n}x_i,\qquad
 \mathbbm{1}_A(x)\in\{0,1\}.
 \]
-The app renders the script with local KaTeX and bundled symbols. The slide uses your TeX engine. Commands defined only in the slide preamble may be unavailable in the script. Check the live preview. \ui{Script guide} under Settings shows any reference text provided before the first frame in the Markdown file. Arbitrary HTML and Markdown tables are outside the implemented script dialect.
+The script uses KaTeX, a maths display tool built into the app. A command defined only in your TeX deck may work on the slide and fail in the script. Check the live preview. \ui{Settings} then \ui{Script guide} shows any reference text supplied before the first frame. Keep complex tables or unsupported formatting in your original notes.
 
 
 \guidepage{PREPARE SOURCES}{Keep the frame and script linked}{identity}
@@ -347,7 +382,7 @@ Use one valid standalone \verb|% presenter-frame-id: f-opening| comment above th
 \begin{Source}
 's-' + (New-Guid).Guid.ToLowerInvariant()
 \end{Source}
-Run it in PowerShell for each new section. The ID uses lowercase hexadecimal in five UUID groups of lengths 8, 4, 4, 4 and 12, prefixed with \key{s-}. Paste it after \key{presenter-script-id:} and put the Beamer ID after \key{frame:}. The app validates and remembers these associations. You supply the IDs.
+Open PowerShell from Start, paste the command and press \key{Enter}. It prints a new long label, called a UUID, beginning with \key{s-}. Copy the whole line after \key{presenter-script-id:} in the script comment. After \key{frame:}, paste the frame ID shown in the TeX file or its matching \key{label:} value. Generate a new script ID for each new section. Keep those IDs when moving or retitling existing sections.
 \begin{guidebox}{wash}{lake}
 \ui{Older scripts} \quad The legacy parser accepts \key{Frame 1 - Title} and \key{Frame @mean - Title} headings after \verb|## |. Use explicit metadata for new work. Once the deck uses stable IDs, each frame needs a unique explicit ID or label, and each matched script section needs its own association comment.
 \end{guidebox}
@@ -393,9 +428,9 @@ Overlay & \key{\textbackslash pause} creates the second reveal inside the openin
 \guidepage{WORKED EXAMPLE}{Bring a custom Beamer theme}{custom}
 \lead{This example starts with an existing two-frame, 16:10 deck, \emph{A Quiet Measure}. Its local theme, warm palette and navigation remain part of the original source.}
 \begin{enumerate}
-\item Compile the original by its usual method and keep the PDF. It becomes your reference for order, overlays, typography and graphics. Record the engine and collect the main file and every local dependency.
-\item Use a fresh standalone folder and keep the original working tree elsewhere. With the studio closed, move the bundled demo source set to a safe folder outside the working \key{source/}. Copy the original deck files into \key{source/} with their relative locations intact. Keep the main file's own name if it is the only qualifying top-level Beamer document. There is no source-picker dialog.
-\item Preserve the local style file, aspect ratio and existing frame labels. Use the normal launcher, check \ui{Settings} $\to$ \ui{Slide build}, and confirm that the new deck and its reveals appear. The example uses the source structure shown below.
+\item Use the PDF that your original project produces as your reference. If you need a fresh one, open the original main file in its usual TeX editor, run its usual build, then open the resulting PDF. Note the compiler and check the order, reveals, type and images.
+\item Close the studio. In File Explorer, copy the complete app folder and give the copy a clear name. In that copy, set aside the demo files from \key{source/} in a separate folder. Copy the presentation files in, keeping the existing subfolders for its other \key{.tex} files, images and styles. The original project stays where it was.
+\item Keep the original theme, size and frame labels. Double-click the copied app's launcher, then choose \ui{Settings} and \ui{Slide build}. Check which main file opened and step through the reveals. The current file arrangement for this example is shown below.
 \end{enumerate}
 \begin{Source}
 source/
@@ -412,7 +447,7 @@ source/
 \captext{Same original page rendered by the standalone app. The image is cropped to the stage.}
 \end{minipage}
 \begin{guidebox}{wash}{lake}
-\ui{Keep the app chrome independent.} Your class and theme, fonts, colours, equation styling, artwork, slide size and layout belong to the deck. Compare the original PDF with every app page before adopting the copy.
+\ui{Compare slide pages in order.} The studio surrounds your original slide design with its own controls. Compare the page itself with each page in the original PDF, including theme, fonts, equations, artwork and layout.
 \end{guidebox}
 
 \guidepage{WORKED EXAMPLE}{Carry over existing speaking notes}{custom-script}
@@ -444,7 +479,7 @@ The first line is the existing section title in the app's section syntax. Create
 \toprule
 Check & Evidence to collect \\
 \midrule
-File integrity & Keep hashes for source, script, theme and input files expected to be identical. Compare the original and working copies. Review each intentional change in the adapted files and why it was required. \\
+Files & Check the original and working versions of the source, script, theme and inputs. For each intentional change, record what changed and why. Use the file fingerprint check below for files that should be identical. \\
 Slides & Count logical frames and compiled pages. Compare every page and reveal in order at the original aspect ratio, checking fonts and mathematical glyphs, theme colours, layout, logos, figures, equations, tables, headers, footers and links. Distinguish antialiasing from actual design changes. \\
 Speaking text & Read both versions. Compare exact wording, punctuation, maths, paragraph sequence, formatting, timing, pronunciation and private annotations. Navigate every logical frame, including reveals, and check the intended matches or explicitly unscripted frames. \\
 Operation & Launch through the normal launcher. Test source discovery, an automatic rebuild, a manual script save, an external compatible save and a conflict with a disposable draft. Check Presenter View, passive Audience View, shutdown and retention of the working inputs. \\
@@ -452,7 +487,7 @@ Adoption & Record verified properties, remaining gaps and approved differences. 
 \bottomrule
 \end{tabularx}
 \subsection{Compare untouched originals}
-In PowerShell, replace the two examples with paths to the corresponding files. Identical SHA-256 values provide a byte-level check for the selected file. Repeat for every file that should be identical. Use a source comparison to inspect necessary changes. For binary or rich-text originals, compare both text and the original application's rendering.
+SHA-256 prints a long fingerprint of a file's exact contents. Open PowerShell and replace each example path with the path to that file, keeping the quotes. Run each line with \key{Enter}. Compare the values under \ui{Hash}. Repeat for files expected to be identical. For necessary changes, compare the source and, for formatted documents, open both versions to check their appearance.
 \begin{Source}
 Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\Original\quiet-measure.tex'
 Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\Working\quiet-measure.tex'
@@ -519,7 +554,7 @@ Multiple or misnamed files & Use one main file or name the preferred one \key{pr
 \begin{guidebox}{sand}{gold}
 \ui{Build fails} $\longrightarrow$ Keep the last deck $\longrightarrow$ Correct the source $\longrightarrow$ Save again
 \end{guidebox}
-The previous valid deck stays available. Open \ui{Slide build}, find the first useful error, correct the source and save again. A first build without a cache needs to succeed before it can show slides. If the vector converter fails or its output exceeds the size limit, the studio can render that compiled page at 300 dpi. Do not delete the previous cache to recover from an input error.
+The previous valid deck stays available. Choose \ui{Settings} then \ui{Slide build}. Look for the first error that names a file, line or missing tool. In your working copy, open the named file in your TeX editor, correct that problem, save it and watch the build status. A first build needs to finish before you have slides to view. Retain any previous good cache while diagnosing the error.
 \subsection{The speaking script moves in both directions}
 \begin{tikzpicture}[node distance=17mm]
 \node[flowbox,text width=5.55cm](disk){\textbf{On disk}\\\texttt{source/script.md}};
@@ -583,7 +618,7 @@ Timer & \ui{Start timer} starts tracking elapsed and per-frame time. Pause or re
 Notes & Open \ui{Presenter notes} for annotations, private notes or pronunciation. The selection toolbar can start an annotation using highlighted text. Save in the notes dialog. \\
 Q\&A & Add likely questions and answers from the top bar. Save in the dialog. This information stays in the private workspace. \\
 Search & Search by title, section, slide text, speaking text, \key{frame 5} or \key{page 5}. Use the navigator to revisit one reveal. \\
-Reading options & Use the settings gear for size, spacing and workspace controls. Rehearsal can hide editing and preparation tools. Use the top-bar appearance icon to switch between light and dark. \\
+Reading options & Use the settings gear for size, spacing and workspace controls. If Rehearsal hides \ui{Settings} or \ui{Present}, choose \ui{Workspace}. The timer keeps running. Use the top-bar appearance icon to switch between light and dark. \\
 \bottomrule
 \end{tabularx}
 \subsection{Useful keys}
@@ -602,7 +637,7 @@ Left / Right, Page Up / Down & Previous or next reveal. Add Shift to jump logica
 \captext{Export Rehearsal PDF in the standalone Studio, using the neutral sample.}
 \begin{enumerate}
 \item Choose \ui{Settings} $\to$ \ui{Export Rehearsal PDF} from your private workspace. For an offline copy of the full talk, keep \ui{Entire presentation} and \ui{Final overlay}. The default is A4 landscape with the slide and script side by side.
-\item Choose \ui{Open print preview} and review the selected slides, speaking text and optional information. Choose \ui{Print / Save PDF}. In the browser controls choose \ui{Save as PDF} as the destination. Keep A4 and the orientation you chose in Studio. Use the browser's default margins and turn off browser headers and footers if enabled. Check the print preview before saving.
+\item Choose \ui{Open print preview}. A separate page shows the selected slides, scripts and options. Review it, then choose \ui{Print / Save PDF}. In the browser print window, choose \ui{Save as PDF} as the destination. Keep A4 and the chosen orientation. Use the default margins and turn off browser headers and footers if enabled.
 \item Choose \ui{Save}, then choose your folder and filename in the file dialog. If Windows offers to replace an existing PDF, confirm only if you intend to replace it. Open your saved file in File Explorer and check an equation and the last page. To rehearse on another device, copy the file through an authorised channel and open it with a PDF viewer. The file can be read offline.
 \end{enumerate}
 \href{https://support.google.com/chrome/answer/1069693}{Chrome print instructions}\quad
@@ -616,8 +651,8 @@ Left / Right, Page Up / Down & Previous or next reveal. Add Shift to jump logica
 Scope & Example \\
 \midrule
 Entire presentation & Keep the default layout and final overlays to take a complete copy of the talk to a tablet. \\
-Current frame & Go to \emph{The arithmetic mean}, then choose \ui{Current logical frame}. Export its final overlay for the worked example, or choose all overlays to practise the reveal. \\
-Custom range & Choose \ui{Custom selection}. Enter \key{3-5, 12, 18-21} in a deck of at least 21 frames. Try \key{2-4} with the bundled sample. For exact reveals, select \ui{Compiled pages} and enter their page numbers. \\
+Current frame & Go to \emph{The arithmetic mean}. Under \ui{Export range}, choose \ui{Current logical frame}. Keep \ui{Final overlay} for the complete slide or choose \ui{All overlays} to practise its reveals. \\
+Custom range & Under \ui{Selection unit}, choose \ui{Logical frames}. Then select \ui{Custom selection} under \ui{Export range}. Type \key{2-4} into \ui{Custom range} to try frames 2 through 4 in the sample. For separate numbers and ranges, use commas, for example \key{3-5, 12, 18-21} in a longer talk. Choose \ui{Compiled pages} to pick exact reveals by PDF page number. \\
 \bottomrule
 \end{tabularx}
 \subsection{Choose the slide state and page layout}
@@ -632,23 +667,25 @@ A logical frame is one Beamer frame and its associated script. Compiled pages co
 \guidepage{EDIT AND REHEARSE}{Review rehearsal PDF contents}{rehearsal-privacy}
 \lead{Choose the script version and decide what else belongs in the copy. Review the finished PDF before putting it on a shared device.}
 \begin{minipage}[t]{.54\linewidth}\vspace{0pt}
+\raggedright
 \subsection{Script, timing and preparation}
-Keep \ui{Last saved in this workspace} for a saved reference. Choose \ui{Current editor content} to rehearse drafts. Export leaves the saved script and open draft as they were. A preview reflects the selection when it was made.
+Choose \ui{Last saved in this workspace} or \ui{Current editor content}. The preview captures your selection and leaves the file and draft intact.
 
-Enable timing to include the app's planned timing where available. For a personal copy, enable private notes deliberately and check the saved notes, pronunciation and private rehearsal annotations you want to include. Share the script and private preparation only with authorised readers.
+Tick \ui{Include planned times} for available timings. For a personal copy, tick \ui{Include saved private rehearsal notes}. Check the notes, pronunciation and private annotations before sharing.
 
-To rehearse a marked example, enable public annotations during a live session and select the corresponding reveal. The PDF uses completed marks for that reveal. Temporary laser points, draft marks and annotation controls are outside the rehearsal document.
+For completed marks, choose the same reveal and tick \ui{Include committed public ink from the live session}. The laser and toolbar stay in the live session.
 \end{minipage}\hfill
 \begin{minipage}[t]{.38\linewidth}\vspace{0pt}
 \snapshot[trim=14bp 290bp 13bp 14bp,clip]{rehearsal-export-mobile}{\linewidth}{}
 \captext{Detail from an actual stacked export with a saved private note below the script.}
 \end{minipage}
 \subsection{Check a long mathematical script}
-Read across the page breaks in browser print preview. Inspect the equations, confirm the text resumes and check the last paragraph. Try the other layout or a wider script column if an expression is difficult to read. The script stays selectable. Compiled SVGs with masks or filters use high-resolution images in the PDF to preserve their appearance.
+Check equations, page breaks and the last paragraph. Try another layout or a wider script column if needed. The script stays selectable. Slides with SVG masks or filters use high-resolution print images.
+
 \snapshot[trim=17bp 203bp 17bp 18bp,clip]{rehearsal-export-continuation}{.87\linewidth}{}
 \captext{The top of an actual continuation page for a long sample script.}
 \begin{guidebox}{sand}{gold}
-\raggedright\ui{If the export stops} \quad Check the selected unit and numbers if a range is rejected. If the preview fails to open, allow the Studio's local pop-up and retry. If browser printing was cancelled, use the print command in the existing preview again. When a slide fails to load, check the current build and open a fresh preview.
+\raggedright\ui{If the export stops} \quad Check the range unit and numbers, allow the Studio's local pop-up, or use \ui{Print / Save PDF} again after cancellation. If a slide fails to load, check the build and open a fresh preview.
 \end{guidebox}
 
 \guidepage{EDIT AND REHEARSE}{Add a private frame note}{private-notes}
@@ -724,7 +761,7 @@ Return & Press \key{Esc} or use the slide-only exit control. Your workspace retu
 \begin{enumerate}
 \item Connect and power the external display. Press \key{Win+P} and choose \ui{Extend}. \ui{Duplicate} mirrors your desktop, including private notes. In Windows \ui{Settings} $\to$ \ui{System} $\to$ \ui{Display}, use \ui{Identify} to confirm the screen numbers and arrangement.
 \item On your laptop choose \ui{Present}, then \ui{Open audience window}. Drag that window to the external screen. If \ui{Detect displays} is supported, allow the browser's display permission and select the destination. If a popup is blocked, choose \ui{Open as tab}, then pull that tab into a separate window and place it manually.
-\item Click the audience slide or press \key{F} with the audience window focused. Try browser fullscreen with \key{F11} if needed. Confirm the presenter stays on the laptop, then return focus to the studio for reveal and frame navigation.
+\item Click the audience slide or press \key{F} with that window selected. Try browser fullscreen with \key{F11} if needed. Check from the audience side that only the slide is visible. Click your studio window on the laptop and advance one reveal. Verify that the audience follows it.
 \item Use \ui{Black screen} or \key{B} in the studio to blank the audience and again to restore it. Read scripts and notes on the laptop. Confirm what the external screen shows before the audience arrives.
 \end{enumerate}
 \begin{guidebox}{wash}{lake}
@@ -752,7 +789,7 @@ Eraser & Click or tap an incorrect mark. Use \ui{Undo} to restore it, then \ui{R
 \subsection{Hide, clear or revisit}
 \begin{itemize}
 \item Use \ui{Hide ink}, then \ui{Show ink}. Verify both states in Audience View.
-\item \ui{Clear slide} clears this reveal and supports Undo. \ui{Clear session} asks you to clear or keep all marks.
+\item \ui{Clear slide} removes marks on this reveal. Use \ui{Undo} to restore them. \ui{Clear session} opens a confirmation where you choose whether to remove all marks.
 \item Collapse \ui{Public ink} to uncover the slide and keep your tool. Choose \ui{Navigate} before using the fullscreen edges.
 \end{itemize}
 
@@ -824,7 +861,7 @@ Symptom & Check, correct and verify \\
 Launcher closes or Node.js is missing & Use the complete folder and its Windows launcher. Check \mbox{\key{node --version}} in a fresh PowerShell window, then retry. \\
 Tab fails to open or connect & Use the address the launcher printed. The normal ports are 41752--41756. Save and close only unused studios that you own. Restart this installation and confirm it prints an address and opens. \\
 No initial slide cache & Verify the compiler, \key{pdftocairo} and \key{pdftotext}. With the app closed, run the command below from the app folder to see the build error and prepare the cache. \\
-TeX error, missing package or font & Read \ui{Slide build}. Check the selected engine and install the needed package or font. For bibliography errors, check BibTeX or Biber and the local \key{.bib}. Fix only the named problem and rebuild. \\
+TeX error, missing package or font & Open \ui{Settings} then \ui{Slide build}. Read the first named error. Confirm the compiler and ask your TeX package tool or administrator for the missing item. For references, check whether the deck uses BibTeX or Biber and has its \key{.bib} file. Rebuild after the fix. \\
 Wrong deck or missing figure & Check top-level source discovery, hidden extensions and paths relative to the main TeX file. Put all local inputs under \key{source/}. Check \ui{Slide build} and compare a known slide after saving. \\
 Source saved, old slide still visible & Verify the file is in the running copy. Check the build phase. Correct the error or use \ui{Rebuild}. If live, deliberately switch to the validated update from Presenter View. \\
 \bottomrule
@@ -832,7 +869,7 @@ Source saved, old slide still visible & Verify the file is in the running copy. 
 \begin{Source}
 node tools/prepare.mjs
 \end{Source}
-\captext{To open PowerShell in the application folder, click File Explorer's address bar, type powershell and press Enter. Run the command with the studio closed.}
+\captext{Close the studio. In File Explorer, open the folder containing the launcher. Click the address bar, type powershell and press Enter. Paste the command, press Enter, and read the first error if preparation stops.}
 
 \guidepage{RECOVERY}{Recover from a failed rebuild}{build-recovery}
 \lead{Try this only in a disposable copy of the sample, with a valid deck already open and the presentation session ended.}
@@ -871,14 +908,14 @@ Folder is in use & Check all tabs for this studio. Save, end the presentation an
 \bottomrule
 \end{tabularx}
 \begin{guidebox}{sand}{gold}
-\ui{If you need help} \quad Use a minimal neutral example or a sanitised first error. Include the tool versions, the symptom and the check you ran. Preserve source, speaking text, preparation and identity comments while reproducing it.
+\ui{If you need help} \quad Use a small neutral example or a sanitised first error. Include versions, the symptom and the check you ran. Prompt 5 in \promptfile{} can help you plan a check. Keep original source, speaking text, preparation and identity comments safe.
 \end{guidebox}
 
 \guidepage{HANDOVER}{Close, move and share the studio}{handover}
-\lead{The studio runs locally on a loopback address. Save the authored files before closing the service or moving its folder.}
+\lead{The address starting with \key{http://127.0.0.1:} opens this studio on your own computer. Save your script and preparation before you close the app or move its folder.}
 \flow{\textbf{Save}\\Save script and preparation. Resolve any outstanding drafts.}{\textbf{Exit}\\End and blank playback. Exit the managed service.}{\textbf{Move}\\Relocate the complete folder to a writable local destination.}{\textbf{Verify}\\Launch and check the deck, script and any local settings.}
 \subsection{Shutdown, relaunch and update}
-Use \ui{Settings} then \ui{Exit Application}. Save or close other workspace tabs if the app prompts you. Closing all workspace and active audience tabs also allows shutdown after a typical eight-second reconnect period. Let the port and writer lock release before moving the folder. To relaunch, use the same launcher.
+Use \ui{Settings} then \ui{Exit Application}. Save or close other workspace tabs if the app prompts you. If you close every workspace and active audience tab instead, the app normally waits about eight seconds to allow a reconnection. Wait for it to exit. Use File Explorer to move the complete folder, then double-click the launcher in the new location. Verify the deck and script. If Windows says a file is in use, close any editor or Explorer preview for this folder and retry.
  
 Back up \key{source/} and \key{data/} before an update. Keep the ID comments. Update the launcher, \key{web/}, \key{tools/}, \key{tests/} and corresponding documentation together. Keep the working deck's source, preparation and cache in its installation. Browser-local settings may need to be entered again after moving or changing the local address.
 \subsection{Prepare a clean distribution copy}
@@ -934,5 +971,5 @@ Finish & \ui{End and blank}, disconnect the projector, save and use \ui{Exit App
 \hyperref[trouble-build]{Build recovery}\quad
 \hyperref[present]{Second-screen setup}
 
-Complete optional setup and migration prompts are in \promptfile{} beside \key{README.md}.
+For optional AI help, open \promptfile{} beside \key{README.md}. See \hyperref[ai-copy]{how to copy a prompt} and \hyperref[ai-prompts]{which number to choose}.
 \end{document}

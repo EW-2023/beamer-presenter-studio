@@ -1,6 +1,6 @@
 # Beamer Presenter Studio
 
-Rehearse a Beamer presentation with a private speaking script, upcoming slides and a timer. In live Presenter View, draw on the compiled slide from your laptop. A separate Audience View shows the slide and its public marks or a black screen. The Windows launcher opens the studio in your desktop browser.
+Beamer Presenter Studio is a Windows app for practising and giving a talk. It puts your slides beside your speaking script and a timer. When you present, you can put just the slides and any public marks on a second screen. You can also save slides and scripts together as a rehearsal PDF. The launcher opens the studio in your desktop browser.
 
 This distribution is release candidate **0.1.0-rc.2**. See the [changelog](CHANGELOG.md) and [licensing and dependency notes](THIRD_PARTY_NOTICES.md) before publishing or redistributing it.
 
@@ -8,16 +8,27 @@ This distribution is release candidate **0.1.0-rc.2**. See the [changelog](CHANG
 - [Setup and migration guide, with optional AI prompts](AI_Setup_and_Migration_Guide.md)
 - [Neutral compatibility reference](AI_Setup_and_Migration_Guide.md#neutral-compatibility-reference)
 
+## Start here
+
+| If you want to… | Start with… |
+| --- | --- |
+| Try the app before bringing your own files | [Quick start](#quick-start) |
+| Find out what is already installed | [Check the software](#install-or-check-the-prerequisites) |
+| Bring a Beamer deck, a PDF, PowerPoint slides or existing notes | [Bring your own deck and script](#bring-your-own-deck-and-script) |
+| Practise without a projector or save a copy for a phone | [Practise on one screen](#practise-on-one-screen) or [export a rehearsal PDF](#export-a-rehearsal-pdf) |
+| Ask an AI assistant for help | [Choose and copy a prompt](#optional-ai-help) |
+
 ## Quick start
 
-1. Put the complete **Beamer Presenter Studio** folder in a writable location, such as Documents. If it came in a ZIP, use **Extract All** first.
-2. Check [the prerequisites below](#install-or-check-the-prerequisites). A prepared sample can open with just Node.js and a browser. A first or replacement build also needs TeX and Poppler.
-3. In File Explorer, double-click **Launch Presenter Studio.cmd**. The launcher opens a local browser tab. If the tab does not open, copy the address printed by the launcher into your browser. Allow a few minutes for the first build if the cache is missing.
-4. Find *From Samples to Averages* in **Workspace**. Advance with **Right Arrow**. Each overlay is one reveal of a Beamer frame, and the frame keeps its script across those reveals. Open **Rehearsal** and choose **Start timer** to try a timed run.
-5. Try **Present → Open audience window**. Return focus to the studio and advance another reveal. The separate audience window follows the slides. When finished, choose **End presentation → End and blank**.
-6. Close the audience window and use **Settings → Exit Application**. Save a draft if you want to keep it.
+1. Open **File Explorer** with **Windows key + E** and go to the folder you received. If it came as a ZIP file, right-click the ZIP, choose **Extract All**, choose a folder you can write to, such as Documents, and open the extracted folder. Keep the app's files and folders together. On Windows 11, **View → Show → File name extensions** displays endings such as `.cmd` and `.pdf`. [Microsoft's File Explorer instructions](https://support.microsoft.com/en-gb/windows/experience/fileexplorer/file-explorer-in-windows) · [ZIP instructions](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files)
+2. Check [the software below](#install-or-check-the-prerequisites). If your copy contains the prepared sample slides, start with Node.js and a browser. Building slides afresh also needs TeX and Poppler.
+3. In File Explorer, double-click **Launch Presenter Studio.cmd**. A browser tab should show the studio. If you only see a launcher window, copy the full address it prints, paste it into the browser's address bar and press **Enter**. An address beginning with `http://127.0.0.1:` points back to your own computer. If the launcher reports an error, read that message before retrying.
+4. In **Workspace**, find *From Samples to Averages*. The slide is the page shown on the presentation side. The script is the text you read to yourself while speaking. Click **Next reveal**, or click outside the script editor and press **Right Arrow**. The arithmetic mean frame shows how one frame can reveal more of its slide in stages while keeping the same script.
+5. Follow [the one-screen practice](#practise-on-one-screen) to try the timer, audience window and normal exit.
 
 ## Install or check the prerequisites
+
+Start by checking what is already on your computer. **Node.js** runs the studio behind the browser window. **TeX** builds a Beamer slide deck from its source files. **Poppler** supplies two tools the studio uses to turn those compiled pages into slides it can display and to read their text for search. The prepared sample can be viewed before you set up the slide-building tools.
 
 | When | Tools |
 | --- | --- |
@@ -27,7 +38,7 @@ This distribution is release candidate **0.1.0-rc.2**. See the [changelog](CHANG
 
 Use Windows 11 x64 for the verified workflow. This release has a Windows launcher. Windows 10 x64 and Windows on Arm were not independently verified. It has no supported launcher for macOS or Linux. Display detection depends on browser support and permissions. You can move the Audience View manually when detection is unavailable.
 
-To check installed tools, open **Start**, type **PowerShell**, and run these commands. PATH is the ordered list of folders searched when you run a command. A working version check prints a version. A successful `kpsewhich` prints the matching package's file path.
+Open **Start**, type **Windows PowerShell**, and choose the matching app. Paste one line at a time into its window and press **Enter** after each line. To open the prepared sample, start with the first command. If you also want to rebuild slides, try the remaining checks. A version number means Windows found that program. A file path from `kpsewhich` means TeX found the named package. If a command is unrecognised, first find out whether the software is already installed. **PATH** is the list of folders Windows searches when it looks for a command.
 
 ```powershell
 node --version
@@ -42,12 +53,24 @@ Reuse compatible installations. The [step-by-step installation guide](AI_Setup_a
 
 ## Bring your own deck and script
 
+**Beamer** is a way to make slides with LaTeX. A `.tex` file contains the editable instructions for the slides. A PDF is one possible finished result. **Markdown** is plain text with small formatting marks such as `**bold**`. Studio uses it for your speaking script, in a file ending in `.md`.
+
 **Adapt only what is strictly necessary for technical compatibility. Preserve everything else.** Keep the originals byte for byte. Use direct integration or existing configuration first. If technical adaptation is required, use a separate working copy. Keep original themes, layout, typography, maths, spoken wording and formatting. Obtain explicit approval before consequential compromises or replacing a working setup. Use the [migration and validation steps](AI_Setup_and_Migration_Guide.md#migrate-and-check-your-materials) to check the source, rendered slides, script and actual app.
 
 - Use a separate Studio working folder for a different presentation. Keep the complete project under its regular `source/` directory, preserving relative dependencies. A single top-level Beamer main document can keep its `.tex` name. If several qualify, `presentation.tex` is preferred. Keep the sample main out of discovery when you use your own.
 - Use a UTF-8 script at `source/script.md`. Each scripted frame can use a `## ` heading and an immediate next-line identity comment pointing to its TeX frame ID or unique frame label. Titles and headings can change independently. Keep existing IDs when retitling or moving a frame. Give independently copied frames and sections fresh IDs.
 - pdfLaTeX is the default. To use XeLaTeX or LuaLaTeX, put `% !TeX program = xelatex` or `% !TeX program = lualatex` on its own line in the first 15 lines of the main document. Shell escape is disabled. Compiled PDF, PowerPoint and other non-Beamer decks require a working-copy route such as a Beamer wrapper or reviewed reconstruction. See the [compatibility matrix](AI_Setup_and_Migration_Guide.md#decide-what-can-be-reused).
 - Check **Slide build** after the first build. Confirm the file, frame and reveal counts, correct links, visual fidelity and any unmatched content. Leave ambiguous script passages for review.
+
+If your current talk is in PowerPoint, a PDF or a Word document, keep the editable originals and use the [reuse and conversion table](AI_Setup_and_Migration_Guide.md#decide-what-can-be-reused) before copying or converting anything. For example, a slide PDF can supply fixed pages, while speaker notes still need to be brought across and checked against the correct slides.
+
+## Practise on one screen
+
+1. With the sample open, choose **Rehearsal** in the top bar and **Start timer** in the footer. Advance a slide with **Next reveal**. Check that the timer runs and that the speaking script follows its frame.
+2. Choose **Workspace** to bring back the top-bar controls, then choose **Present → Open audience window**. Switch between the two browser windows. **Audience View** should show only the slide. Return to the studio and advance another reveal. Check that the audience window follows.
+3. Return to the studio and select **Audience synchronised** in the footer. Choose **End presentation → End and blank**. The audience window should turn black. Close that window, then choose **Settings → Exit Application** in the studio. If it asks about an unsaved draft, save it if you want to keep it.
+
+For a projector rehearsal, connect the display, press **Windows key + P**, and choose **Extend**. If you need to identify the screens, open Windows **Settings → System → Display → Identify**. Drag only the audience window by its title bar onto the external display. **Duplicate** shows the same desktop on both screens and can reveal your script. [Microsoft's multiple-display instructions](https://support.microsoft.com/en-us/windows/hardware/display-graphics/how-to-use-multiple-monitors-in-windows)
 
 ## Rehearse and present
 
@@ -56,7 +79,7 @@ Reuse compatible installations. The [step-by-step installation guide](AI_Setup_a
 | Navigate by reveal or logical frame | **Left/Right** for reveals, **Shift + Left/Right** for frames. Use **Show navigator** or **Search** to jump to a slide. |
 | View the slide by itself | Press **F** outside the editor. In live slide-only fullscreen, choose **Navigate** to use the left and right edge controls. Press **Esc** to return. |
 | Switch between light and dark | Use the moon or sun button next to **Settings** in the main header. The choice is saved in your browser. It changes the Studio interface. Your deck keeps its compiled appearance. |
-| Edit or review a script | Choose **Edit** for Markdown and maths with a live preview. Choose **Save** or press **Ctrl+S** to write the draft. Use **Review** for overlapping external edits. The **Script guide** and **Language review** are in Settings. |
+| Edit or review a script | Choose **Edit** for Markdown and maths with a live preview. Choose **Save** or press **Ctrl+S** to write the draft. Use **Review** for overlapping external edits. Open **Script guide** in Settings. For suggestions, choose **Review script language** beside the speaking script, then **Check current script**. |
 | Prepare private material | Use **Presenter notes** for rehearsal annotations, private notes and pronunciation, and **Q&A** for anticipated questions. Save these separately in their dialogs. |
 | Project the talk | Use **Win+P → Extend**, open **Present → Open audience window**, and move only that window to the public screen. Enter fullscreen in Audience View, then return focus to the studio to navigate or annotate. Audience View displays public marks with the slide. The script, preparation and editing controls stay on your laptop. |
 | Pause or end projection | Use **Black screen** or **B** in the studio to blank the deck. When finished use **End presentation → End and blank** and disconnect or switch off the projector before closing the black window. |
@@ -66,7 +89,7 @@ Reuse compatible installations. The [step-by-step installation guide](AI_Setup_a
 1. Choose **Present → Open audience window**, place Audience View on the public display, and return focus to your private slide panel. Choose **Public ink** at the upper left of the slide. The toolbar is also available in private slide-only fullscreen.
    Collapse the toolbar to uncover the slide while keeping the current tool. Choose **Navigate**, or press Esc with the annotation surface focused, to stop drawing.
 2. Choose **Laser** and move over the equation to point temporarily. Use **Pen** to write or **Highlighter** to trace a hypothesis with a translucent stroke. Click a swatch or **Custom colour** and adjust **Thickness** where available. For a diagram, choose **Shape**, choose a **Shape type**, then drag. The choices are rectangle, circle, ellipse, line and arrow. To shade a closed shape, check **Fill** and adjust **Opacity**.
-3. Choose **Text**, click the slide, enter a short label in plain Unicode and choose **Place text** or press **Enter**. Use **Text size** to adjust the size. To change an existing mark, choose **Select** and click the mark. Drag the mark to move it or drag its bottom-right handle to resize. Use **Edit text** for a selected label. Choose **Navigate** to return to ordinary navigation.
+3. Choose **Text**, click the slide, type a short label, and choose **Place text** or press **Enter**. Use **Text size** to adjust the size. To change an existing mark, choose **Select** and click the mark. Drag the mark to move it or drag its bottom-right handle to resize. Use **Edit text** for a selected label. Choose **Navigate** to return to ordinary navigation.
 4. Use **Eraser** on an incorrect mark, then **Undo** to restore it or **Redo** to repeat the removal. Use **Hide ink** to temporarily hide the live marks and **Show ink** to restore them. **Clear slide** removes the current reveal's marks. **Clear session → Clear all marks** clears the whole session. Choose **Keep marks** to cancel.
 5. In **Navigate**, advance to the next reveal and return. Your marks are attached to the reveal on which you made them. Close and reopen Audience View during the same live presentation to recover the active slide and its current public marks.
 
@@ -83,12 +106,19 @@ Use the print command from the export preview. If the preview is blocked, allow 
 
 ## Rebuild, troubleshoot and move
 
-- **The app will not open.** Run the version checks and use the local address the launcher prints. If your first cache needs building, close the studio, open PowerShell in the app folder and run `node tools/prepare.mjs` to see the build result.
+- **The app will not open.** Run the [version checks](#install-or-check-the-prerequisites) and try the local address the launcher prints. If the prepared slide files are missing, close the studio. Open its folder in File Explorer, click the address bar, type `powershell`, and press **Enter**. Paste `node tools/prepare.mjs` into the PowerShell window and press **Enter**. A successful build prints the frame and page counts. If it fails, read the first error and use [the troubleshooting guide](AI_Setup_and_Migration_Guide.md#when-a-build-or-association-fails).
 - **Slides look stale or a build failed.** Open **Slide build** and check the first error, then correct the dependency or source and save. A previous valid revision can stay visible. During a live presentation, choose **Review slide update → Use rebuilt slides** when you are ready to switch.
 - **A script is missing.** Check `source/script.md`, its adjacent comment and the frame ID. Restore established references and keep unmatched text. Check **Review** after any overlapping external edit.
 - **A projector shows the workspace.** Switch Windows from **Duplicate** to **Extend**, move only the separate audience window, then verify the public screen.
 - **A public mark is missing.** Check that Presenter View is live and the audience is showing the same reveal. If the toolbar offers **Show ink**, choose it. If the audience window lost its connection, reopen it from Presenter View. An ended session clears its marks.
 - **You need to back up, move or update the studio.** Save script and preparation separately and exit through **Settings → Exit Application**. Let the service release the port and files. Back up all of `source/` and `data/`, including `data/Preparation.json`. To move, take the full folder. Browser preferences and your personal dictionary can depend on the profile, address and installation. Preserve user materials and vendor notices when updating. To share the app, use a clean copy and review sources, notes and generated assets for private material.
+- **Windows says the folder is in use.** Exit the studio, close its browser windows and any file you opened from the folder, then try again. Also check File Explorer's preview pane if it is showing a file from that folder. Leave an unfamiliar process alone and ask for help if the folder remains locked.
+
+## Optional AI help
+
+Start with [Choose an AI workflow](AI_Setup_and_Migration_Guide.md#choose-an-ai-workflow), then open [Copy a prompt](AI_Setup_and_Migration_Guide.md#copy-a-prompt). For installation, start with the setup prompt that matches your tool's access. For your own slides or notes, use a migration prompt. The guide explains the bracketed placeholders, such as `[APPLET_DIRECTORY]`, and which files or messages to provide.
+
+If your AI tool can open a local folder, give it only the working folder and check what it can read or change. If you use a web or mobile chat, give it the guide, a sanitised example or the first error message. Expect an assessment or instructions, then carry out and check any local steps yourself. Local file access can still involve processing by an external service. Keep private notes, unpublished work and credentials out of uploads. All ordinary Studio tasks can be done manually without an AI account.
 
 ## Neutral example
 
