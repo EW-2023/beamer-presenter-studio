@@ -66,13 +66,14 @@ const id = () => currentFrame().id;
 const frameTitle = frame => frame.titleMarkup ?? frame.title;
 const countLabel = n => String(n).padStart(2, '0');
 
-async function request(path, body) {
+async function request(path, body, signal) {
   let response;
   try {
     response = await fetch(path, body === undefined ? {
       headers: path === '/api/status' && deck ? { 'X-Studio-Generation': deck.generation } : {},
     } : {
       method: 'POST',
+      signal,
       headers: { 'Content-Type': 'application/json', 'X-Studio-Key': key },
       body: JSON.stringify(body),
     });
@@ -1290,6 +1291,9 @@ async function start() {
     presenter = setupPresenter({
       current: () => ({ generation: deck.generation, page: currentFrame().pages[overlay],
         ratio: deck.size[0] / deck.size[1] }),
+      committedAnnotations: () => annotationTools.snapshot({ generation: deck.generation, frameId: id(), overlay }),
+      saveAudienceState: (id, snapshot) => request('/api/presentation/' + id,
+        { ...snapshot, owner: session.id }, AbortSignal.timeout(2500)),
       modal,
       onStart: () => annotationTools.start(),
       onBlackChange: black => annotationTools.black(black),

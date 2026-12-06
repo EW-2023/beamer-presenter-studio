@@ -1,4 +1,4 @@
-export function connectStudioSession(role, stopped) {
+export function connectStudioSession(role, stopped, { reconnected, presentation } = {}) {
   const id = crypto.randomUUID();
   let events;
   let selected;
@@ -6,7 +6,15 @@ export function connectStudioSession(role, stopped) {
 
   function connect() {
     if (finished || events || selected === undefined) return;
-    events = new EventSource('/api/session/' + role + '/' + id + (selected ? '/' + selected : ''));
+    events = new EventSource('/api/session/' + role + '/' + id + (selected ? '/' + selected : '') +
+      (presentation ? '/' + presentation : ''));
+    if (reconnected) {
+      let opened = false;
+      events.addEventListener('open', () => {
+        if (opened) reconnected();
+        opened = true;
+      });
+    }
     events.addEventListener('exit', () => {
       close();
       stopped();

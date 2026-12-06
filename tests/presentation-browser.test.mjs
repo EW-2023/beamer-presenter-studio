@@ -125,7 +125,7 @@ test('audience follows navigation, holds the last slide during a render failure,
     await presenter.getByText('Audience synchronised', { exact: true }).waitFor();
     assert.equal(await presenter.locator('#timer-toggle').getAttribute('aria-label'), 'Pause timer');
 
-    const allowed = /^\/(?:audience(?:\.css|\.js)?|presentation-channel\.js|annotation-(?:model|layer)\.js|studio-session\.js|slides\/[a-f0-9-]+\/\d+\.svg|api\/session\/audience\/[a-f0-9-]+\/[a-f0-9-]+)$/;
+    const allowed = /^\/(?:audience(?:\.css|\.js)?|presentation-channel\.js|annotation-(?:model|layer)\.js|studio-session\.js|slides\/[a-f0-9-]+\/\d+\.svg|api\/(?:presentation\/[a-f0-9-]+|session\/audience\/[a-f0-9-]+\/[a-f0-9-]+\/[a-f0-9-]+))$/;
     assert.ok(requests.some(url => new URL(url).pathname.startsWith('/slides/')));
     assert.ok(requests.some(url => new URL(url).pathname.startsWith('/api/session/audience/')));
     for (const url of requests) {

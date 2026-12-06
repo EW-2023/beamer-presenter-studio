@@ -16,7 +16,10 @@ function connect(channel, verify) {
   let back = document.getElementById('back');
   const layer = document.getElementById('audience-annotations');
   let sequence = -1;
+  let applied = -1;
   let painted = -1;
+  let renderTicket = 0;
+  let paintFrame;
   let failed = false;
   let rendering = false;
   let ended = false;
@@ -26,16 +29,21 @@ function connect(channel, verify) {
   let latestAnnotations;
   let visibleAnnotations;
   let laserTimer;
+  let recovery;
+  let needsRecovery = true;
+  let knownSnapshot = false;
+  let deferredState;
+  let deferredInk;
+  let retryAt = 0;
+  let retryDelay = 1000;
+  let lastHeartbeat = performance.now();
   const session = connectStudioSession('audience', () => {
-    ended = true;
-    sequence++;
-    front.hidden = back.hidden = true;
-    drawAnnotations();
-  });
+    finish();
+  }, { reconnected: recover, presentation: id });
 
   function acknowledge() {
     channel.postMessage({ type: 'display', peer, ready, painted, failed: failed ? sequence : -1,
-      fullscreen: Boolean(document.fullscreenElement), left: window.screenX, top: window.screenY });
+      hidden: document.hidden, fullscreen: Boolean(document.fullscreenElement), left: window.screenX, top: window.screenY });
   }
 
   function drawAnnotations(entry) {
@@ -73,14 +81,15 @@ function connect(channel, verify) {
 
   async function show(state) {
     if (ended || state.seq < sequence || (state.seq === sequence && rendering)) return;
-    if (state.seq === painted) { acknowledge(); return; }
-    const ticket = sequence = state.seq;
+    if (state.seq === applied) return confirmPaint(renderTicket);
+    const ticket = ++renderTicket;
+    sequence = state.seq;
     rendering = true;
     failed = false;
     if (visibleAnnotations?.snapshot.laser) drawAnnotations({ ...visibleAnnotations, expires: 0 });
     try {
-      if (state.ended) session.close();
-      else if (uuid.test(state.generation)) session.open(state.generation);
+      if (state.ended) return finish(state.seq);
+      if (uuid.test(state.generation)) session.open(state.generation);
       if (state.black || state.ended) {
         front.hidden = back.hidden = true;
         displayed = undefined;
@@ -90,7 +99,7 @@ function connect(channel, verify) {
         if (front.getAttribute('src') !== src || !front.naturalWidth) {
           back.src = src;
           await back.decode();
-          if (ticket !== sequence) return;
+          if (ticket !== renderTicket) return;
           front.hidden = true;
           [front, back] = [back, front];
         }
@@ -98,17 +107,90 @@ function connect(channel, verify) {
         displayed = state;
         drawAnnotations(matchesDisplayed(latestAnnotations) ? latestAnnotations : undefined);
       }
-      // A decoded image is not yet on screen. Allow a paint before acknowledging.
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      if (ticket !== sequence) return;
-      painted = sequence;
-      ended = state.ended;
+      applied = state.seq;
     } catch {
-      if (ticket !== sequence) return;
+      if (ticket !== renderTicket) return;
       failed = true;
     }
     rendering = false;
+    if (failed) acknowledge();
+    else confirmPaint(ticket);
+  }
+
+  function confirmPaint(ticket) {
+    if (paintFrame !== undefined) cancelAnimationFrame(paintFrame);
+    paintFrame = undefined;
+    if (document.hidden) {
+      acknowledge();
+      return;
+    }
+    // Painting is optional while hidden. Never block accepting or decoding state on animation frames.
+    paintFrame = requestAnimationFrame(() => {
+      paintFrame = requestAnimationFrame(() => {
+        paintFrame = undefined;
+        if (ticket !== renderTicket || document.hidden || ended) return;
+        painted = applied;
+        acknowledge();
+      });
+    });
+  }
+
+  function finish(seq = sequence) {
+    if (ended) return;
+    ended = true;
+    renderTicket++;
+    if (paintFrame !== undefined) cancelAnimationFrame(paintFrame);
+    front.hidden = back.hidden = true;
+    drawAnnotations();
+    painted = seq;
     acknowledge();
+    clearInterval(heartbeat);
+    session.close();
+    channel.close();
+  }
+
+  function newerInk(data, previous) {
+    return !previous || data.seq > previous.seq || (data.seq === previous.seq && data.version > previous.version);
+  }
+
+  function recover() {
+    if (ended || document.hidden || recovery) return;
+    needsRecovery = true;
+    rendering = false;
+    renderTicket++; // Invalidate an image decode from before this recovery.
+    if (visibleAnnotations?.snapshot.laser) drawAnnotations({ ...visibleAnnotations, expires: 0 });
+    recovery = fetch('/api/presentation/' + id, { cache: 'no-store', signal: AbortSignal.timeout(2500) })
+      .then(async response => {
+        if (!response.ok) throw new Error('Presentation snapshot unavailable');
+        const { snapshot } = await response.json();
+        if (ended) return;
+        if (!snapshot && knownSnapshot) { finish(); return; }
+        if (snapshot) {
+          knownSnapshot = true;
+          ready = true;
+          if (snapshot.seq >= sequence) {
+            minimumAnnotationVersion = snapshot.annotationVersion;
+            if (snapshot.annotations) {
+              latestAnnotations = undefined;
+              receiveAnnotations({ ...snapshot, version: snapshot.annotationVersion, expires: 0, snapshot: snapshot.annotations });
+            }
+            void show(snapshot);
+          }
+        }
+        needsRecovery = false;
+        retryDelay = 1000;
+        if (deferredInk && (snapshot?.seq !== deferredInk.seq || deferredInk.version > snapshot.annotationVersion)) {
+          receiveAnnotations(deferredInk);
+        }
+        if (deferredState && (!snapshot || deferredState.seq > snapshot.seq)) void show(deferredState);
+      }).catch(() => {
+        // The existing display heartbeat retries with backoff while the audience can render.
+        retryAt = performance.now() + retryDelay;
+        retryDelay = Math.min(retryDelay * 2, 15_000);
+      }).finally(() => {
+        recovery = undefined;
+        if (!needsRecovery) deferredState = deferredInk = undefined;
+      });
   }
 
   channel.onmessage = async ({ data: packet }) => {
@@ -116,7 +198,8 @@ function connect(channel, verify) {
     const data = await verify(packet);
     if (ended) return;
     if (data?.type === 'annotations') {
-      receiveAnnotations(data);
+      if (!needsRecovery) receiveAnnotations(data);
+      else if (newerInk(data, deferredInk)) deferredInk = data;
       return;
     }
     if (data?.type !== 'state' || (data.peer !== undefined && data.peer !== peer) || (!ready && data.peer !== peer) ||
@@ -127,17 +210,38 @@ function connect(channel, verify) {
     if (data.black || data.ended || (uuid.test(data.generation) && Number.isSafeInteger(data.page) && data.page > 0)) {
       if (!ready) minimumAnnotationVersion = data.annotationVersion;
       ready = true;
-      void show(data);
+      if (!needsRecovery) void show(data);
+      else if (!deferredState || data.seq >= deferredState.seq) deferredState = data;
     }
   };
   acknowledge();
-  const heartbeat = setInterval(() => { if (ended) clearInterval(heartbeat); else acknowledge(); }, 1000);
-  document.addEventListener('fullscreenchange', acknowledge);
+  const heartbeat = setInterval(() => {
+    const now = performance.now();
+    // Some window managers resume timers without a visibility or focus notification.
+    const resumedWithoutEvent = now - lastHeartbeat > 2500;
+    lastHeartbeat = now;
+    if ((resumedWithoutEvent || needsRecovery) && now >= retryAt) recover();
+    acknowledge();
+  }, 1000);
+  document.addEventListener('fullscreenchange', () => { if (!ended) acknowledge(); });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && visibleAnnotations?.snapshot.laser) drawAnnotations(visibleAnnotations);
+    if (ended) return;
+    acknowledge();
+    if (!document.hidden) recover();
   });
-  window.addEventListener('pageshow', acknowledge);
-  window.addEventListener('pagehide', () => channel.postMessage({ type: 'leaving', peer }));
+  document.addEventListener('resume', recover);
+  document.addEventListener('freeze', () => {
+    needsRecovery = true;
+    rendering = false;
+    renderTicket++;
+  });
+  for (const event of ['focus', 'pageshow', 'online']) window.addEventListener(event, recover);
+  window.addEventListener('pagehide', event => {
+    if (ended) return;
+    needsRecovery = true;
+    if (!event.persisted) channel.postMessage({ type: 'leaving', peer });
+  });
+  recover();
 
   const fullscreen = () => {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {

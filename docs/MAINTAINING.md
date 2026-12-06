@@ -18,3 +18,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\docs\Build-UserGuide.ps1
 
 After a user-facing revision, verify the changed workflow, compare the two formats, inspect every rendered page and check links and bookmarks. Review screenshots, PDF metadata, source examples and links for private information before distribution. Keep the final referenced images and editable sources with the PDF.
 
+For Audience View changes, run the presentation snapshot and browser recovery regressions. With developer-installed Playwright and `STUDIO_BROWSER_PATH` set to Chrome, use `STUDIO_LIFECYCLE_BROWSER=inactive` with `node --test tests/lifecycle-browser.test.mjs` to exercise a real minimised Windows audience window during revision adoption and wait for unused resources to retire. Verify both maintained editions independently. During a manual check, restore the audience window without navigating again and confirm the current reveal, public marks and black screen.
+

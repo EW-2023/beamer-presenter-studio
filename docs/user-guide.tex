@@ -832,7 +832,7 @@ Eraser & Click or tap an incorrect mark. Use \ui{Undo} to restore it, then \ui{R
 \draw[flowarrow] (pending)--(current);
 \draw[flowarrow] (current)--(retired);
 \end{tikzpicture}
-\captext{Connected views, including a blanked audience, can still use their selected slides. A short retirement delay protects recently used files.}
+\captext{The active presentation keeps its selected slides available, even when Audience View is hidden or black. Recently used resources have a short retirement delay.}
 \begin{itemize}
 \item The current deck and latest recovery revision are retained. A failed build leaves the last valid publication in place.
 \item Identical pages can share storage on a filesystem that supports hard links. Deleting an unused revision leaves the retained pages available.
@@ -840,8 +840,10 @@ Eraser & Click or tap an incorrect mark. Use \ui{Undo} to restore it, then \ui{R
 \end{itemize}
 \subsection{End the presentation}
 Choose \ui{End presentation}, then \ui{End and blank}. Disconnect or switch off the external screen before closing the black audience window. Closing it can reveal the Windows desktop. Save your work and exit the studio when you are finished.
-\subsection{Recover or switch to your fallback}
-If you close the audience window, reopen it from Presenter View and recheck the external display, the current slide and its public marks. If the connection drops, check the presenter status, allow it to reconnect and reopen the audience window if needed. A Windows display disconnection may move the window. Reconnect, verify Extend, place the window again and try one reveal and black/restore before continuing. If recovery is impractical, display your prepared PDF on the external screen and keep the private workspace on the laptop. Check your actual projector during setup.
+\subsection{Restore a hidden or inactive audience window}
+Keep changing slides in the studio while Audience View is minimised or its tab is inactive. The timer keeps running. On return, Audience View automatically shows the current reveal, completed public marks and their visibility, or the black screen. A temporary interruption also recovers automatically. Windows and the browser can pause drawing while the window is hidden.
+
+If you closed the audience window, reopen it through \ui{Present}. If a projector was disconnected, check Windows \ui{Extend} mode and move the audience window back to that screen. Verify the public view before continuing.
 
 \guidepage{RECOVERY}{Diagnose startup and builds}{trouble-build}
 \lead{Check the first visible symptom and follow the narrowest correction. Preserve the source and the last valid deck.}

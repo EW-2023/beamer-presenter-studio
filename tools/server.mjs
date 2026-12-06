@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { atomicWrite, bundledAssets, currentDeck, deckStatus, hash, requestRebuild, root, scriptLocation,
   startWatcher, stopWatcher, storage as assets } from './deck.mjs';
 import { createSessions } from './sessions.mjs';
+import { createPresentationStates } from './presentation-state.mjs';
 import { maxSlideBytes } from './slide-export.mjs';
 import { assembleScript, frameHeadingKey, parseScript } from './script-format.mjs';
 import { frameIdPattern, sectionIdPattern, validateScriptLinks } from './presenter-identity.mjs';
@@ -277,6 +278,7 @@ const generations = new Map();
 const leases = new Map();
 const managed = process.env.STUDIO_MANAGED === '1';
 const sessions = createSessions(managed, () => void shutdown(), generation => leases.set(generation, Date.now()));
+const presentations = createPresentationStates();
 let shuttingDown = false;
 let retirement;
 let cacheReady = false;
@@ -302,7 +304,8 @@ async function retireUnused() {
       try {
         await removeRevision(record, () => {
           const generation = record.generation;
-          if (sessions.ownsGeneration(generation) || generation === currentDeck().generation ||
+          if (sessions.ownsGeneration(generation) || presentations.holdsGeneration(generation) ||
+              generation === currentDeck().generation ||
               Date.now() - (leases.get(generation) ?? 0) < inactiveAfter) return false;
           // Stop admitting requests or sessions before the first asynchronous deletion.
           generations.delete(generation);
@@ -317,7 +320,10 @@ async function retireUnused() {
 function scheduleRetirement() {
   if (cacheReady && !shuttingDown) retirement ??= retireUnused().finally(() => { retirement = undefined; });
 }
-const retireTimer = setInterval(scheduleRetirement, 30_000).unref();
+const retireTimer = setInterval(() => {
+  presentations.expire(sessions.hasPresenter);
+  scheduleRetirement();
+}, 30_000).unref();
 cacheReady = true;
 scheduleRetirement();
 const qaFilename = edition.reference?.file;
@@ -355,6 +361,18 @@ async function handle(req, res) {
       const deck = currentDeck();
       generations.set(deck.generation, deck.count);
       if (req.method === 'POST' && !authorized(req, origin)) throw failure(403, 'Reload the studio before trying again.');
+      const presentation = presentations.id(route);
+      if (presentation) {
+        if (req.headers['sec-fetch-site'] !== 'same-origin') throw failure(403, 'Audience View is local to this studio.');
+        if (req.method === 'GET') {
+          const snapshot = presentations.get(presentation);
+          return json(res, 200, { snapshot: snapshot ?? null });
+        }
+        if (!presentations.put(presentation, await bodyJson(req), generation => generations.get(generation))) {
+          throw failure(400, 'The presentation snapshot is invalid.');
+        }
+        return json(res, 200, {});
+      }
       if (req.method === 'POST' && route === '/api/exit') {
         const body = await bodyJson(req);
         if (shuttingDown || !sessions.exitAllowed(body?.client)) {

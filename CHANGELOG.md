@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Audience View catches up automatically after minimisation, tab inactivity or a temporary interruption. The studio keeps the current reveal, active revision, committed public ink and black-screen state ready while the window is hidden.
+- Adds missed-update and stale-state regressions, plus a Windows browser check for adopting a rebuilt deck with Audience View minimised.
+
+
 ## 0.1.0-rc.2 · 4 December 2026
 
 - Adds Rehearsal PDF Export for selected frames or compiled pages. Choose A4 landscape or stacked portrait, review the layout and use the browser’s Save as PDF destination.

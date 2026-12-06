@@ -72,6 +72,8 @@ If your current talk is in PowerPoint, a PDF or a Word document, keep the editab
 
 For a projector rehearsal, connect the display, press **Windows key + P**, and choose **Extend**. If you need to identify the screens, open Windows **Settings → System → Display → Identify**. Drag only the audience window by its title bar onto the external display. **Duplicate** shows the same desktop on both screens and can reveal your script. [Microsoft's multiple-display instructions](https://support.microsoft.com/en-us/windows/hardware/display-graphics/how-to-use-multiple-monitors-in-windows)
 
+If you minimise Audience View or switch to another tab, you can keep changing slides in the studio. The timer keeps running. Restore the window or select its tab and give the browser a moment to display the current reveal. It catches up automatically after a temporary interruption. It also restores the completed public marks, their visibility and the **Black screen** setting. Windows and the browser can pause drawing while the window is hidden. If you actually close Audience View, open a new audience window from **Present**.
+
 ## Rehearse and present
 
 | To do this | Use this |

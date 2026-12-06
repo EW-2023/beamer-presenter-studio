@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 const timeout = 4500;
 
-export function setupPresenter({ current, modal, onStart, onEnd, onBlackChange, applyDeck }) {
+export function setupPresenter({ current, committedAnnotations, saveAudienceState, modal, onStart, onEnd, onBlackChange, applyDeck }) {
   const supported = 'BroadcastChannel' in window && Boolean(crypto.randomUUID && crypto.subtle);
   const display = $('audience-display');
   const manual = $('audience-tab');
@@ -72,6 +72,9 @@ export function setupPresenter({ current, modal, onStart, onEnd, onBlackChange, 
     let detail = '';
     if (popup?.closed && !recent) {
       status = 'Audience closed';
+    } else if (last?.hidden && (recent || (popup && !popup.closed))) {
+      status = 'Audience inactive';
+      detail = 'The studio keeps the current slide ready while the audience window is hidden.';
     } else if (recent && last.failed === state.seq) {
       status = 'Audience render failed';
       detail = 'The audience keeps its last rendered image or black screen. The studio will retry.';
@@ -117,9 +120,34 @@ export function setupPresenter({ current, modal, onStart, onEnd, onBlackChange, 
     }).catch(() => {});
   }
 
+  function sendRecovery(live) {
+    const snapshot = live.recovery;
+    if (live.saving || !snapshot || snapshot === live.saved) return;
+    live.saving = true;
+    void saveAudienceState(live.id, snapshot).then(() => { live.saved = snapshot; }).catch(() => {})
+      .finally(() => {
+        live.saving = false;
+        if (live.recovery !== snapshot) sendRecovery(live);
+      });
+  }
+
+  function prepareRecovery(live) {
+    const state = live.state;
+    const annotations = state.black ? null : committedAnnotations();
+    const previous = live.recovery;
+    const oldInk = previous?.annotations;
+    if (previous?.seq === state.seq && oldInk?.hidden === annotations?.hidden &&
+        oldInk?.objects.length === annotations?.objects.length &&
+        (!annotations || annotations.objects.every((object, i) => object === oldInk.objects[i]))) return;
+    live.recovery = { ...state, annotations, order: (previous?.order ?? 0) + 1,
+      annotationVersion: ++live.annotationVersion };
+    sendRecovery(live);
+  }
+
   function flushAnnotations(live) {
     clearTimeout(live.annotationTimer);
     live.annotationTimer = undefined;
+    prepareRecovery(live);
     const { seq, generation, page, black } = live.state;
     const entry = latestAnnotations;
     if (black || !entry || entry.generation !== generation || entry.page !== page) return;
@@ -147,9 +175,9 @@ export function setupPresenter({ current, modal, onStart, onEnd, onBlackChange, 
         live.last.at = -Infinity;
       } else if (data.type === 'display' && Number.isSafeInteger(data.painted) && data.painted >= -1 &&
         Number.isSafeInteger(data.failed) && data.failed >= -1 && data.painted <= live.state.seq && data.failed <= live.state.seq) {
-        const { peer, ready, painted, failed, fullscreen, left, top } = data;
+        const { peer, ready, painted, failed, fullscreen, hidden, left, top } = data;
         const joined = live.last?.peer !== peer;
-        live.last = { peer, painted, failed, fullscreen: fullscreen === true,
+        live.last = { peer, painted, failed, fullscreen: fullscreen === true, hidden: hidden === true,
           left: Number.isFinite(left) ? left : undefined, top: Number.isFinite(top) ? top : undefined, at: performance.now() };
         if (ready === false) sendState(live, peer);
         if (joined || ready === false) sendAnnotations(live);
@@ -157,6 +185,7 @@ export function setupPresenter({ current, modal, onStart, onEnd, onBlackChange, 
       if (session === live) render();
     };
     live.heartbeat = setInterval(() => {
+      sendRecovery(live);
       sendState(live);
       sendAnnotations(live);
       if (session === live) render();
@@ -332,6 +361,7 @@ export function setupPresenter({ current, modal, onStart, onEnd, onBlackChange, 
       if (live.state.generation !== latestAnnotations.generation || live.state.page !== latestAnnotations.page) {
         update();
       } else if (!live.state.black && live.annotationTimer === undefined) {
+        prepareRecovery(live);
         live.annotationTimer = setTimeout(() => flushAnnotations(live), 24);
       }
     },

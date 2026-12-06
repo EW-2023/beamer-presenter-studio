@@ -16,6 +16,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const browserPath = process.env.STUDIO_BROWSER_PATH;
 const modulePath = process.env.STUDIO_PLAYWRIGHT_MODULE;
 const annotationRun = process.env.STUDIO_LIFECYCLE_BROWSER === 'annotations';
+const inactiveRun = process.env.STUDIO_LIFECYCLE_BROWSER === 'inactive';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const first = 'f-primary';
 const second = 'f-secondary';
@@ -112,7 +113,7 @@ function imageGeneration(page, selector, generation) {
 }
 
 test('normal launcher keeps a live presentation pinned, publishes the replacement, and retires released slides', {
-  skip: process.platform !== 'win32' || (!annotationRun && process.env.STUDIO_LIFECYCLE_BROWSER !== '1') || !browserPath,
+  skip: process.platform !== 'win32' || (!annotationRun && !inactiveRun && process.env.STUDIO_LIFECYCLE_BROWSER !== '1') || !browserPath,
   timeout: inactiveAfter + 335_000,
 }, async t => {
   const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
@@ -146,8 +147,11 @@ test('normal launcher keeps a live presentation pinned, publishes the replacemen
     await writeFile(md, markdown);
     await writeFile(tex, presentation({}));
     service = await start(app, temp);
-    browser = await chromium.launch({ executablePath: browserPath });
-    const context = await browser.newContext({ viewport: { width: 1510, height: 950 } });
+    browser = await chromium.launch({ executablePath: browserPath, headless: !inactiveRun,
+      ignoreDefaultArgs: inactiveRun
+        ? ['--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']
+        : undefined });
+    const context = await browser.newContext({ viewport: inactiveRun ? null : { width: 1510, height: 950 } });
     const page = await context.newPage();
     page.setDefaultTimeout(15_000);
     await page.goto(service.origin);
@@ -167,7 +171,7 @@ test('normal launcher keeps a live presentation pinned, publishes the replacemen
     await page.locator('#timer-toggle').click();
     await page.locator('#open-presenter').click();
     const popup = context.waitForEvent('page');
-    await page.locator('#audience-tab').click();
+    await page.locator(inactiveRun ? '#audience-window' : '#audience-tab').click();
     let audience = await popup;
     await imageGeneration(audience, projectedSlide, initial.generation);
     assert.equal(await audience.locator('body > :not(img, svg#audience-annotations)').count(), 0);
@@ -177,8 +181,16 @@ test('normal launcher keeps a live presentation pinned, publishes the replacemen
     await audience.locator('img:visible').first().waitFor({ state: 'hidden' });
     const audienceUrl = audience.url();
     await audience.close();
-    audience = await context.newPage();
-    await audience.goto(audienceUrl);
+    if (inactiveRun) {
+      await page.locator('#audience-status').click();
+      const reopened = context.waitForEvent('page');
+      await page.locator('#audience-window').click();
+      audience = await reopened;
+      assert.equal(audience.url(), audienceUrl);
+    } else {
+      audience = await context.newPage();
+      await audience.goto(audienceUrl);
+    }
     await page.getByText('Audience black', { exact: true }).waitFor();
     await page.locator('#audience-black').click();
     await imageGeneration(audience, projectedSlide, initial.generation);
@@ -197,6 +209,20 @@ test('normal launcher keeps a live presentation pinned, publishes the replacemen
     await publicMark.waitFor();
     const originalPage = '/slides/' + initial.generation + '/2.svg';
     const originalMarkup = await (await service.get(originalPage)).text();
+    let setAudienceWindow;
+    if (inactiveRun) {
+      const cdp = await context.newCDPSession(audience);
+      await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+      const { windowId } = await cdp.send('Browser.getWindowForTarget');
+      const privateWindow = await context.newCDPSession(page);
+      assert.notEqual(windowId, (await privateWindow.send('Browser.getWindowForTarget')).windowId);
+      setAudienceWindow = async windowState => {
+        await cdp.send('Browser.setWindowBounds', { windowId, bounds: { windowState } });
+        assert.equal((await cdp.send('Browser.getWindowBounds', { windowId })).bounds.windowState, windowState);
+      };
+      await setAudienceWindow('minimized');
+      await page.bringToFront();
+    }
     await writeFile(tex, presentation({ secondRule: true }));
     const compatible = await ready(initial.generation, 'change the other frame only');
     const pinnedAsset = '/slides/' + compatible.generation + '/2.svg';
@@ -209,6 +235,14 @@ test('normal launcher keeps a live presentation pinned, publishes the replacemen
       await page.locator('#review-live-deck').click();
       await page.locator('#apply-live-deck').click();
       await imageGeneration(page, activeSlide, generation);
+      if (setAudienceWindow) {
+        const lookup = '/api/presentation/' + new URL(audienceUrl).hash.slice(1).split('.')[0];
+        await until(() => page.evaluate(async ({ lookup, generation }) => {
+          const { snapshot } = await (await fetch(lookup)).json();
+          return snapshot?.generation === generation;
+        }, { lookup, generation }), 'authoritative revision while the audience window is minimised');
+        await setAudienceWindow('normal');
+      }
       await imageGeneration(audience, projectedSlide, generation);
     };
     await adopt(compatible.generation);
@@ -232,6 +266,7 @@ test('normal launcher keeps a live presentation pinned, publishes the replacemen
     assert.equal(await page.locator('#planned-time').textContent(), 'Plan 1:05');
     assert.match(await page.locator('#timer-toggle').getAttribute('aria-label'), /pause/i);
 
+    if (setAudienceWindow) { await setAudienceWindow('minimized'); await page.bringToFront(); }
     await adopt(template.generation);
     await publicMark.waitFor({ state: 'hidden' });
     assert.equal((await service.json('/api/script')).frames[first].sectionId, scriptId);
