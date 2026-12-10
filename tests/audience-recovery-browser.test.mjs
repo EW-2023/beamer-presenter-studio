@@ -57,8 +57,12 @@ test('a resumed audience recovers the latest slide, ink and blackout when broadc
     await presenter.locator('#audience-window').click();
     const audience = await popup;
     // Reload once before the trial so both popup and normal navigation install the fixture.
+    await audience.addInitScript(() => {
+      if (location.pathname === '/audience') Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    });
     await audience.reload();
     await audience.locator(projected).waitFor();
+    await audience.evaluate(() => { delete document.hidden; });
     await audience.waitForFunction(() => Boolean(window.replayOriginalProjection));
     await audience.evaluate(() => { window.ignoreBroadcasts = true; });
     const original = await audience.locator(projected).getAttribute('src');
@@ -74,14 +78,13 @@ test('a resumed audience recovers the latest slide, ink and blackout when broadc
     await presenter.mouse.click(area.x + area.width * .42, area.y + area.height * .72);
     await presenter.getByLabel('Public annotation text').fill('Recovered public mark');
     await presenter.getByLabel('Public annotation text').press('Enter');
-    assert.equal(await audience.locator(projected).getAttribute('src'), original);
-
     const resume = () => audience.evaluate(() => document.dispatchEvent(new Event('resume')));
     const expectSlide = () => audience.waitForFunction(({ projected, latest }) => {
       const image = document.querySelector(projected);
       return image?.getAttribute('src') === latest && image.complete && image.naturalWidth > 0;
     }, { projected, latest }, { timeout: 3500 });
-    await resume();
+    // The audience stays open but artificial broadcast loss deprives it of both live messages
+    // and any focus/visibility recovery event. It must still discover the authoritative change.
     await expectSlide();
     await audience.getByText('Recovered public mark', { exact: true }).waitFor();
     const staleReplay = await audience.evaluate(async () => {
@@ -99,8 +102,8 @@ test('a resumed audience recovers the latest slide, ink and blackout when broadc
     });
     assert.deepEqual(staleReplay, []);
 
-    await presenter.locator('#audience-black').click();
     failNextSnapshot = true;
+    await presenter.locator('#audience-black').click();
     await audience.evaluate(() => window.simulateHeartbeatGap());
     await audience.locator(projected).waitFor({ state: 'hidden' });
     assert.equal(interruptedSnapshots, 1);
@@ -117,4 +120,51 @@ test('a resumed audience recovers the latest slide, ink and blackout when broadc
   } finally {
     await browser.close();
   }
+});
+
+test('an older audience image completing late cannot replace the latest reveal', {
+  skip: !origin, timeout: 35_000,
+}, async () => {
+  const module = process.env.STUDIO_PLAYWRIGHT_MODULE;
+  const { chromium } = await import(module ? pathToFileURL(module).href : 'playwright');
+  const browser = await chromium.launch({ executablePath: process.env.STUDIO_BROWSER_PATH });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1320, height: 850 } });
+    const presenter = await context.newPage();
+    await presenter.goto(origin);
+    await presenter.locator('#stage-cover').waitFor({ state: 'hidden' });
+    const deck = await presenter.request.get(origin + '/api/deck').then(response => response.json());
+    const pages = deck.frames.flatMap(frame => frame.pages);
+    assert.ok(pages[2], 'The fixture needs at least three compiled pages');
+    const slide = index => '/slides/' + deck.generation + '/' + pages[index] + '.svg';
+    let release, requested;
+    const waiting = new Promise(resolve => { release = resolve; });
+    const olderRequested = new Promise(resolve => { requested = resolve; });
+    await context.route(origin + slide(1), async route => {
+      if (route.request().frame().page() !== presenter) {
+        requested();
+        await waiting;
+      }
+      await route.continue().catch(() => {}); // Superseding the image may cancel the request.
+    });
+    await presenter.locator('#open-presenter').click();
+    const popup = context.waitForEvent('page');
+    await presenter.locator('#audience-window').click();
+    const audience = await popup;
+    await audience.locator(projected).waitFor();
+    await presenter.locator('#next-page').click();
+    await olderRequested;
+    await presenter.locator('#next-page').click();
+    const expectLatest = () => audience.waitForFunction(({ projected, source }) => {
+      const image = document.querySelector(projected);
+      return image?.getAttribute('src') === source && image.complete && image.naturalWidth > 0;
+    }, { projected, source: slide(2) });
+    try {
+      await expectLatest();
+    } finally {
+      release();
+    }
+    await new Promise(resolve => setTimeout(resolve, 250));
+    assert.equal(await audience.locator(projected).getAttribute('src'), slide(2));
+  } finally { await browser.close(); }
 });

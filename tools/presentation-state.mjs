@@ -11,6 +11,7 @@ export function createPresentationStates() {
   return {
     id: path => routePattern.exec(path)?.[1],
     get: id => snapshots.get(id)?.state,
+    order: id => snapshots.get(id)?.order ?? 0,
     holdsGeneration(generation) {
       return [...snapshots.values()].some(({ state }) => !state.ended && state.generation === generation);
     },

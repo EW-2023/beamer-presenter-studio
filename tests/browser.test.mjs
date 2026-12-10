@@ -6,6 +6,118 @@ import { pathToFileURL } from 'node:url';
 
 const origin = process.env.STUDIO_BROWSER_TEST_URL;
 const scriptFile = process.env.STUDIO_BROWSER_TEST_SCRIPT;
+
+test('Escape returns to the script reader without saving and yields to contextual controls', {
+  skip: !origin, timeout: 45_000,
+}, async () => {
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1320, height: 900 } });
+    await page.goto(origin);
+    await page.locator('#stage-cover').waitFor({ state: 'hidden' });
+    const editor = page.locator('#script-editor');
+    const edit = page.locator('#toggle-edit');
+    const reader = page.locator('#reader');
+    const save = page.locator('#save-script');
+    const get = () => page.request.get(origin + '/api/script').then(result => result.json());
+    const before = await get();
+    await edit.click();
+    const original = await editor.inputValue();
+    await page.keyboard.press('Escape');
+    await reader.waitFor();
+    assert.equal(await reader.evaluate(node => document.activeElement === node), true);
+    assert.equal(await save.isEnabled(), false);
+
+    await edit.click();
+    const draft = 'The representations is irreducible. A bijecton. <fmt b=1 h=sage>Exact</fmt> $v_F$ and $\\mathbbm{1}_A$.';
+    await editor.fill(draft);
+    await page.locator('#find-replace').click();
+    await page.locator('#replace-dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#replace-dialog').waitFor({ state: 'hidden' });
+    assert.equal(await editor.isVisible(), true);
+
+    await editor.press('Control+Home');
+    await editor.press('Shift+ArrowRight');
+    await page.locator('#format-bar').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#format-bar').waitFor({ state: 'hidden' });
+    assert.equal(await editor.isVisible(), true);
+
+    const spelling = page.locator('.spelling-underline').filter({ hasText: /^bijecton$/ });
+    await spelling.waitFor();
+    const mark = await spelling.boundingBox();
+    await page.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2, { button: 'right' });
+    const menu = page.getByRole('menu', { name: 'Spelling suggestions' });
+    await menu.waitFor();
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden' });
+    assert.equal(await editor.isVisible(), true);
+    const grammar = page.locator('.grammar-underline').filter({ hasText: /^is$/ }).first();
+    await grammar.waitFor();
+    const word = await grammar.boundingBox();
+    await page.mouse.click(word.x + word.width / 2, word.y + word.height / 2, { button: 'right' });
+    const grammarMenu = page.getByRole('menu', { name: 'Grammar suggestions' });
+    await grammarMenu.waitFor();
+    await page.keyboard.press('Escape');
+    await grammarMenu.waitFor({ state: 'hidden' });
+    assert.equal(await editor.inputValue(), draft);
+
+    await editor.evaluate(node => node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })));
+    await page.keyboard.press('Escape');
+    assert.equal(await editor.isVisible(), true);
+    await editor.evaluate(node => node.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true })));
+    await editor.press('End');
+    await page.keyboard.press('Escape');
+    await reader.getByText('Exact', { exact: true }).waitFor();
+    assert.equal(await editor.isVisible(), false);
+    assert.ok(await reader.locator('.katex').count() >= 2);
+    assert.equal(await save.isEnabled(), true);
+    assert.equal((await get()).revision, before.revision);
+
+    await edit.click();
+    assert.equal(await editor.inputValue(), draft);
+    await editor.press('Control+z');
+    assert.equal(await editor.inputValue(), original);
+    await editor.press('Control+y');
+    assert.equal(await editor.inputValue(), draft);
+    await editor.press('Escape');
+    await save.click();
+    await page.waitForFunction(() => document.getElementById('file-status').textContent === 'Saved to file');
+    assert.notEqual((await get()).revision, before.revision);
+    await edit.click();
+    assert.equal(await editor.inputValue(), draft);
+    const slide = await page.locator('.stage-image:not([hidden])').getAttribute('src');
+    await page.locator('#timer-toggle').click();
+    await page.locator('#open-presenter').click();
+    const opened = page.context().waitForEvent('page');
+    await page.locator('#audience-window').click();
+    const audience = await opened;
+    await audience.locator('body > img:not([hidden])').waitFor();
+    await page.bringToFront();
+    await page.getByRole('button', { name: 'Public ink', exact: true }).click();
+    await page.getByRole('button', { name: 'Text', exact: true }).click();
+    const surface = await page.locator('#public-annotation-layer').boundingBox();
+    await page.mouse.click(surface.x + surface.width * .45, surface.y + surface.height * .72);
+    const annotation = page.getByLabel('Public annotation text');
+    await annotation.fill('Cancel this mark');
+    assert.equal(await edit.getAttribute('aria-pressed'), 'true', 'The script must be in edit mode before cancelling the mark');
+    await annotation.press('Escape');
+    await annotation.waitFor({ state: 'detached' });
+    assert.equal(await edit.getAttribute('aria-pressed'), 'true', 'Cancelling public text must leave the script editor open');
+    assert.equal(await editor.inputValue(), draft);
+    assert.equal(await audience.getByText('Cancel this mark').count(), 0);
+    await editor.press('Escape');
+    await reader.waitFor();
+    assert.equal(await audience.locator('body > img:not([hidden])').getAttribute('src'), slide);
+    assert.equal(await page.locator('#timer-toggle').getAttribute('aria-label'), 'Pause timer');
+    await audience.close();
+    await edit.click();
+    await editor.fill(original);
+    await save.click();
+    await page.waitForFunction(async revision => (await (await fetch('/api/script')).json()).revision === revision, before.revision);
+  } finally { await browser.close(); }
+});
 async function launchBrowser() {
   const module = process.env.STUDIO_PLAYWRIGHT_MODULE;
   const { chromium } = await import(module ? pathToFileURL(module).href : 'playwright');

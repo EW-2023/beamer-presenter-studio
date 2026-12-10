@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Esc returns from script editing to reading and keeps the unsaved draft. An open suggestion menu, formatting toolbar or dialog is dismissed first.
+- The local session announces newer presentation snapshots even if live broadcasts are missed. Audience View can start while hidden and can recover from delayed or failed slide loads.
+
+
 - Audience View catches up automatically after minimisation, tab inactivity or a temporary interruption. The studio keeps the current reveal, active revision, committed public ink and black-screen state ready while the window is hidden.
 - Adds missed-update and stale-state regressions, plus a Windows browser check for adopting a rebuilt deck with Audience View minimised.
 

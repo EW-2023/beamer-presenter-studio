@@ -186,12 +186,12 @@ export function setupFormatting({ editor, bar, currentFrame, change, annotate })
       row.querySelector('button:not(:disabled)')?.focus();
     }
   });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || bar.hidden) return;
-    event.preventDefault();
+  function dismissFrom(target) {
+    if (bar.hidden || (target !== editor && !bar.contains(target))) return false;
     if (bar.contains(document.activeElement)) editor.focus({ preventScroll: true });
     dismiss();
-  });
+    return true;
+  }
   document.addEventListener('pointerdown', event => {
     if (event.target === editor) dismissed = null;
     else if (!bar.contains(event.target) && !bar.hidden) dismiss();
@@ -201,5 +201,5 @@ export function setupFormatting({ editor, bar, currentFrame, change, annotate })
   for (const event of ['select', 'keyup', 'scroll', 'pointerup', 'input']) editor.addEventListener(event, schedule);
   window.addEventListener('resize', schedule);
   new ResizeObserver(schedule).observe(editor);
-  return { dismiss, schedule };
+  return { dismiss, dismissFrom, schedule };
 }

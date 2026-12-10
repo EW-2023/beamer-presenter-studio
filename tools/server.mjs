@@ -277,8 +277,8 @@ function authorized(req, origin) {
 const generations = new Map();
 const leases = new Map();
 const managed = process.env.STUDIO_MANAGED === '1';
-const sessions = createSessions(managed, () => void shutdown(), generation => leases.set(generation, Date.now()));
 const presentations = createPresentationStates();
+const sessions = createSessions(managed, () => void shutdown(), generation => leases.set(generation, Date.now()), presentations.order);
 let shuttingDown = false;
 let retirement;
 let cacheReady = false;
@@ -366,11 +366,14 @@ async function handle(req, res) {
         if (req.headers['sec-fetch-site'] !== 'same-origin') throw failure(403, 'Audience View is local to this studio.');
         if (req.method === 'GET') {
           const snapshot = presentations.get(presentation);
-          return json(res, 200, { snapshot: snapshot ?? null });
+          return json(res, 200, { snapshot: snapshot ?? null, order: presentations.order(presentation) });
         }
+        const previousOrder = presentations.order(presentation);
         if (!presentations.put(presentation, await bodyJson(req), generation => generations.get(generation))) {
           throw failure(400, 'The presentation snapshot is invalid.');
         }
+        const order = presentations.order(presentation);
+        if (order !== previousOrder) sessions.publishPresentation(presentation, order);
         return json(res, 200, {});
       }
       if (req.method === 'POST' && route === '/api/exit') {

@@ -507,6 +507,10 @@ on('reader', 'click', event => {
       (mode === 'rehearsal' && !preferences.rehearsalControls)) return;
   toggleEdit(true, true);
 });
+let composingScript = false;
+on('script-editor', 'compositionstart', () => { composingScript = true; });
+on('script-editor', 'compositionend', () => { composingScript = false; });
+on('script-editor', 'blur', () => { composingScript = false; });
 on('script-editor', 'beforeinput', event => {
   if (['historyUndo', 'historyRedo'].includes(event.inputType)) {
     event.preventDefault();
@@ -1158,7 +1162,22 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (opened.length || event.altKey || command || !deck) return;
-  if (mode === 'slides' && lower === 'escape') { event.preventDefault(); void fullscreen(); return; }
+  if (lower === 'escape') {
+    if (event.repeat || event.keyCode === 229 || composingScript) return;
+    if (mode === 'slides') {
+      event.preventDefault();
+      void fullscreen();
+    } else if (!document.fullscreenElement && !event.shiftKey) {
+      if (formattingBar?.dismissFrom(event.target)) {
+        event.preventDefault();
+      } else if (edit && event.target.closest('#edit-panel, #toggle-edit') &&
+          !event.target.matches('input, select, [contenteditable]')) {
+        event.preventDefault();
+        toggleEdit(false, true);
+      }
+    }
+    return;
+  }
   if (editable(event.target) || getSelection()?.toString()) return;
   if (lower === 'b' && presenter.live && mode !== 'slides') {
     event.preventDefault();

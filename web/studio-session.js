@@ -1,4 +1,4 @@
-export function connectStudioSession(role, stopped, { reconnected, presentation } = {}) {
+export function connectStudioSession(role, stopped, { reconnected, presentation, changed } = {}) {
   const id = crypto.randomUUID();
   let events;
   let selected;
@@ -15,6 +15,7 @@ export function connectStudioSession(role, stopped, { reconnected, presentation 
         opened = true;
       });
     }
+    if (changed) events.addEventListener('presentation', event => changed(Number(event.data)));
     events.addEventListener('exit', () => {
       close();
       stopped();

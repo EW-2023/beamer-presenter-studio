@@ -19,6 +19,8 @@ function connect(channel, verify) {
   let applied = -1;
   let painted = -1;
   let renderTicket = 0;
+  let loading;
+  let lastState;
   let paintFrame;
   let failed = false;
   let rendering = false;
@@ -37,9 +39,11 @@ function connect(channel, verify) {
   let retryAt = 0;
   let retryDelay = 1000;
   let lastHeartbeat = performance.now();
+  let requestedOrder = 0;
+  let receivedOrder = 0;
   const session = connectStudioSession('audience', () => {
     finish();
-  }, { reconnected: recover, presentation: id });
+  }, { reconnected: recover, presentation: id, changed: snapshotChanged });
 
   function acknowledge() {
     channel.postMessage({ type: 'display', peer, ready, painted, failed: failed ? sequence : -1,
@@ -81,8 +85,15 @@ function connect(channel, verify) {
 
   async function show(state) {
     if (ended || state.seq < sequence || (state.seq === sequence && rendering)) return;
-    if (state.seq === applied) return confirmPaint(renderTicket);
+    if (state.seq === applied) {
+      if (painted === applied) acknowledge();
+      else confirmPaint(renderTicket);
+      return;
+    }
+    lastState = state;
     const ticket = ++renderTicket;
+    loading?.abort();
+    loading = new AbortController();
     sequence = state.seq;
     rendering = true;
     failed = false;
@@ -97,8 +108,7 @@ function connect(channel, verify) {
       } else {
         const src = '/slides/' + state.generation + '/' + state.page + '.svg';
         if (front.getAttribute('src') !== src || !front.naturalWidth) {
-          back.src = src;
-          await back.decode();
+          await loadSlide(back, src, loading.signal);
           if (ticket !== renderTicket) return;
           front.hidden = true;
           [front, back] = [back, front];
@@ -139,6 +149,7 @@ function connect(channel, verify) {
     if (ended) return;
     ended = true;
     renderTicket++;
+    loading?.abort();
     if (paintFrame !== undefined) cancelAnimationFrame(paintFrame);
     front.hidden = back.hidden = true;
     drawAnnotations();
@@ -153,32 +164,48 @@ function connect(channel, verify) {
     return !previous || data.seq > previous.seq || (data.seq === previous.seq && data.version > previous.version);
   }
 
-  function recover() {
-    if (ended || document.hidden || recovery) return;
-    needsRecovery = true;
-    rendering = false;
-    renderTicket++; // Invalidate an image decode from before this recovery.
-    if (visibleAnnotations?.snapshot.laser) drawAnnotations({ ...visibleAnnotations, expires: 0 });
+  function snapshotChanged(order) {
+    if (!Number.isSafeInteger(order) || order < 0 || ended) return;
+    if (order === 0 && knownSnapshot) {
+      recover(true);
+      return;
+    }
+    requestedOrder = Math.max(requestedOrder, order);
+    if (requestedOrder > receivedOrder && performance.now() >= retryAt) recover(true);
+  }
+
+  function recover(background = false) {
+    if (ended || (document.hidden && background !== true) || recovery) return;
+    if (background !== true) needsRecovery = true;
+    if (background !== true && visibleAnnotations?.snapshot.laser) {
+      drawAnnotations({ ...visibleAnnotations, expires: 0 });
+    }
+    const startedOrder = requestedOrder;
     recovery = fetch('/api/presentation/' + id, { cache: 'no-store', signal: AbortSignal.timeout(2500) })
       .then(async response => {
         if (!response.ok) throw new Error('Presentation snapshot unavailable');
-        const { snapshot } = await response.json();
+        const { snapshot, order } = await response.json();
         if (ended) return;
+        receivedOrder = Math.max(receivedOrder, order ?? 0);
+        if (snapshot && order < requestedOrder) return; // A newer publication arrived during this request.
         if (!snapshot && knownSnapshot) { finish(); return; }
         if (snapshot) {
           knownSnapshot = true;
           ready = true;
           if (snapshot.seq >= sequence) {
-            minimumAnnotationVersion = snapshot.annotationVersion;
-            if (snapshot.annotations) {
+            minimumAnnotationVersion = Math.max(minimumAnnotationVersion, snapshot.annotationVersion);
+            if (snapshot.annotations && (!latestAnnotations || latestAnnotations.seq !== snapshot.seq ||
+                latestAnnotations.version <= snapshot.annotationVersion)) {
               latestAnnotations = undefined;
               receiveAnnotations({ ...snapshot, version: snapshot.annotationVersion, expires: 0, snapshot: snapshot.annotations });
             }
             void show(snapshot);
           }
         }
+        if (!rendering && applied < sequence && lastState) void show(lastState);
         needsRecovery = false;
         retryDelay = 1000;
+        retryAt = 0;
         if (deferredInk && (snapshot?.seq !== deferredInk.seq || deferredInk.version > snapshot.annotationVersion)) {
           receiveAnnotations(deferredInk);
         }
@@ -190,6 +217,7 @@ function connect(channel, verify) {
       }).finally(() => {
         recovery = undefined;
         if (!needsRecovery) deferredState = deferredInk = undefined;
+        if (requestedOrder > Math.max(receivedOrder, startedOrder) && performance.now() >= retryAt) recover(true);
       });
   }
 
@@ -220,7 +248,11 @@ function connect(channel, verify) {
     // Some window managers resume timers without a visibility or focus notification.
     const resumedWithoutEvent = now - lastHeartbeat > 2500;
     lastHeartbeat = now;
-    if ((resumedWithoutEvent || needsRecovery) && now >= retryAt) recover();
+    if (now >= retryAt) {
+      if (requestedOrder > receivedOrder || (needsRecovery && !knownSnapshot)) recover(true);
+      else if (resumedWithoutEvent || needsRecovery) recover();
+    }
+    if (failed && !document.hidden && lastState) void show(lastState);
     acknowledge();
   }, 1000);
   document.addEventListener('fullscreenchange', () => { if (!ended) acknowledge(); });
@@ -234,6 +266,7 @@ function connect(channel, verify) {
     needsRecovery = true;
     rendering = false;
     renderTicket++;
+    loading?.abort();
   });
   for (const event of ['focus', 'pageshow', 'online']) window.addEventListener(event, recover);
   window.addEventListener('pagehide', event => {
@@ -241,7 +274,7 @@ function connect(channel, verify) {
     needsRecovery = true;
     if (!event.persisted) channel.postMessage({ type: 'leaving', peer });
   });
-  recover();
+  recover(true); // A background popup can start without ever receiving an initial focus event.
 
   const fullscreen = () => {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -253,6 +286,27 @@ function connect(channel, verify) {
     if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && ['f', 'enter'].includes(event.key.toLowerCase())) {
       event.preventDefault();
       fullscreen();
+    }
+  });
+}
+
+function loadSlide(image, src, signal) {
+  return new Promise((resolve, reject) => {
+    const limit = AbortSignal.any([signal, AbortSignal.timeout(2800)]);
+    const listeners = new AbortController();
+    const done = error => {
+      listeners.abort();
+      if (error) reject(error);
+      else resolve();
+    };
+    const options = { signal: listeners.signal };
+    limit.addEventListener('abort', () => done(limit.reason), options);
+    image.addEventListener('load', loaded, options);
+    image.addEventListener('error', () => done(new Error('Compiled slide unavailable')), options);
+    image.src = src;
+    loaded();
+    function loaded() {
+      if (image.getAttribute('src') === src && image.complete && image.naturalWidth > 0) done();
     }
   });
 }

@@ -2,8 +2,9 @@ const reconnectGraceMs = 8000;
 const browserStartupMs = 60000;
 const id = '[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}';
 const sessionRoute = new RegExp('^/api/session/(presenter|audience)/(' + id + ')(?:/(' + id + ')(?:/(' + id + '))?)?$');
+const updateEvent = order => 'event: presentation\ndata: ' + order + '\n\n';
 
-export function createSessions(managed, shutdown, noteGeneration) {
+export function createSessions(managed, shutdown, noteGeneration, presentationOrder) {
   const connections = new Map();
   let timeout;
   let stopped = false;
@@ -14,9 +15,11 @@ export function createSessions(managed, shutdown, noteGeneration) {
   }
 
   const heartbeat = setInterval(() => {
-    for (const response of connections.keys()) {
-      // Never queue heartbeats behind an unwritable socket.
-      if (!response.writableNeedDrain) response.write(': studio\n\n');
+    for (const [response, connection] of connections) {
+      // The current order is replayed by each heartbeat and after reconnecting.
+      // Never queue notifications behind an unwritable socket.
+      if (!response.writableNeedDrain) response.write(connection.presentation
+        ? updateEvent(presentationOrder(connection.presentation)) : ': studio\n\n');
     }
   }, 15000).unref();
 
@@ -38,6 +41,7 @@ export function createSessions(managed, shutdown, noteGeneration) {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
       res.write('retry: 1500\nevent: ready\ndata: ready\n\n');
       connections.set(res, { role, client, generation, presentation });
+      if (presentation) res.write(updateEvent(presentationOrder(presentation)));
       if (generation) noteGeneration(generation);
       res.once('close', () => {
         connections.delete(res);
@@ -54,6 +58,12 @@ export function createSessions(managed, shutdown, noteGeneration) {
 
     hasPresenter(client) {
       return [...connections.values()].some(session => session.role === 'presenter' && session.client === client);
+    },
+
+    publishPresentation(id, order) {
+      for (const [response, connection] of connections) {
+        if (connection.presentation === id && !response.writableNeedDrain) response.write(updateEvent(order));
+      }
     },
 
     exitAllowed(client) {
