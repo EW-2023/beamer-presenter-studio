@@ -86,12 +86,18 @@ If you minimise Audience View or switch to another tab, you can keep changing sl
 | Project the talk | Use **Win+P → Extend**, open **Present → Open audience window**, and move only that window to the public screen. Enter fullscreen in Audience View, then return focus to the studio to navigate or annotate. Audience View displays public marks with the slide. The script, preparation and editing controls stay on your laptop. |
 | Pause or end projection | Use **Black screen** or **B** in the studio to blank the deck. When finished use **End presentation → End and blank** and disconnect or switch off the projector before closing the black window. |
 
+### Lock the script before presenting
+
+1. Choose the padlock beside **Edit** in the Script Panel header. A closed padlock means editing is locked. You can still read, scroll, copy and search the script. The same lock works while presenting and is remembered in this browser.
+2. If you lock while editing, the reader shows your unsaved draft. Choose **Save** to write that draft while keeping the panel locked. External Markdown changes still follow the usual sync rules. Use **Review** if the file and your draft change the same passage.
+3. Choose the closed padlock to unlock, then choose **Edit** when you want to resume. Press **Esc** during editing to return to reading with the panel still unlocked.
+
 ## Annotate a live slide
 
 1. Choose **Present → Open audience window**, place Audience View on the public display, and return focus to your private slide panel. Choose **Public ink** at the upper left of the slide. The toolbar is also available in private slide-only fullscreen.
-   Collapse the toolbar to uncover the slide while keeping the current tool. Choose **Navigate**, or press Esc with the annotation surface focused, to stop drawing.
+   Pick a tool, then click, tap or draw on the slide. That first gesture closes the floating toolbar and uses the selected tool immediately. Clicking another panel also closes the toolbar and carries out the action you clicked. Controls inside the toolbar stay open as you use them.
 2. Choose **Laser** and move over the equation to point temporarily. Use **Pen** to write or **Highlighter** to trace a hypothesis with a translucent stroke. Click a swatch or **Custom colour** and adjust **Thickness** where available. For a diagram, choose **Shape**, choose a **Shape type**, then drag. The choices are rectangle, circle, ellipse, line and arrow. To shade a closed shape, check **Fill** and adjust **Opacity**.
-3. Choose **Text**, click the slide, type a short label, and choose **Place text** or press **Enter**. Use **Text size** to adjust the size. To change an existing mark, choose **Select** and click the mark. Drag the mark to move it or drag its bottom-right handle to resize. Use **Edit text** for a selected label. Choose **Navigate** to return to ordinary navigation.
+3. Choose **Text**, click the slide, type a short label, and choose **Place text** or press **Enter**. Use **Text size** to adjust the size. To change an existing mark, choose **Select** and click the mark. Drag the mark to move it or drag its bottom-right handle to resize. Reopen **Public ink** to use **Edit text** for a selected label, change tool settings or choose **Navigate** to resume ordinary navigation. The closed toolbar shows the active drawing tool.
 4. Use **Eraser** on an incorrect mark, then **Undo** to restore it or **Redo** to repeat the removal. Use **Hide ink** to temporarily hide the live marks and **Show ink** to restore them. **Clear slide** removes the current reveal's marks. **Clear session → Clear all marks** clears the whole session. Choose **Keep marks** to cancel.
 5. In **Navigate**, advance to the next reveal and return. Your marks are attached to the reveal on which you made them. Close and reopen Audience View during the same live presentation to recover the active slide and its current public marks.
 

@@ -62,6 +62,7 @@ test('rehearsal export renders saved and draft PDFs through the real workspace',
       await annotation.fill(inkText);
       await annotation.press('Enter');
       await audience.getByText(inkText, { exact: true }).waitFor();
+      await studio.getByRole('button', { name: 'Public ink', exact: true }).click();
       await studio.getByRole('button', { name: 'Navigate', exact: true }).click();
 
       const dialog = studio.getByRole('dialog', { name: 'Export Rehearsal PDF' });

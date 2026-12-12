@@ -29,6 +29,10 @@ test('public ink follows the exact reveal and recovers privately in a second win
     await presenter.getByRole('button', { name: 'Public ink', exact: true }).click();
     const panel = presenter.getByRole('region', { name: 'Public annotation tools' });
     const tool = name => panel.getByRole('button', { name, exact: true });
+    const choose = async name => {
+      if (!await panel.isVisible()) await presenter.locator('.public-ink-toggle').click();
+      await tool(name).click();
+    };
     const surface = presenter.locator('#public-annotation-layer');
     const audienceInk = audience.locator(ink);
     const waitInk = async count => audience.waitForFunction(({ ink, count }) =>
@@ -50,7 +54,7 @@ test('public ink follows the exact reveal and recovers privately in a second win
     const { size } = await (await presenter.request.get(origin + '/api/deck')).json();
     const ratio = size[0] / size[1];
 
-    await tool('Pen').click();
+    await choose('Pen');
     await drag([.26, .53], [.53, .62], () => waitInk(1));
     const expected = [.26, .53, .53, .62];
     const inPlace = (selector, expected, center = false) => audience.waitForFunction(
@@ -70,21 +74,21 @@ test('public ink follows the exact reveal and recovers privately in a second win
     await inPlace(ink, expected);
     await audience.setViewportSize({ width: 1330, height: 560 });
     await inPlace(ink, expected);
-    await tool('Undo').click();
+    await choose('Undo');
     await waitInk(0);
-    await tool('Redo').click();
+    await choose('Redo');
     await waitInk(1);
-    await tool('Highlighter').click();
+    await choose('Highlighter');
     await drag([.28, .72], [.61, .72]);
     await waitInk(2);
 
     for (const shape of ['Rectangle', 'Circle', 'Ellipse', 'Line', 'Arrow']) {
-      await tool('Shape').click();
+      await choose('Shape');
       await panel.getByLabel('Shape type').selectOption({ label: shape });
       await drag([.62, .50], [.78, .66]);
     }
     await waitInk(7);
-    await tool('Text').click();
+    await choose('Text');
     await presenter.mouse.click(...await point(.42, .82));
     await presenter.getByLabel('Public annotation text').fill('∀ x ∈ ℝ  <b>literal</b>');
     assert.equal(await audience.getByText(/literal/).count(), 0);
@@ -93,7 +97,7 @@ test('public ink follows the exact reveal and recovers privately in a second win
     assert.equal(await audience.locator('b,input,button,[contenteditable]').count(), 0);
     await waitInk(8);
 
-    await tool('Laser').click();
+    await choose('Laser');
     await presenter.mouse.move(...await point(.54, .48));
     const laserSelector = '#audience-annotations circle[stroke="#ffffff"]';
     const dot = audience.locator(laserSelector);
@@ -101,17 +105,17 @@ test('public ink follows the exact reveal and recovers privately in a second win
     await presenter.mouse.move(1, 1);
     await dot.waitFor({ state: 'hidden' });
 
-    await tool('Eraser').click();
+    await choose('Eraser');
     await presenter.mouse.click(...await point(.43, .59));
     await waitInk(7);
-    await tool('Undo').click();
+    await choose('Undo');
     await waitInk(8);
-    await tool('Hide ink').click();
+    await choose('Hide ink');
     await waitInk(0);
-    await tool('Show ink').click();
+    await choose('Show ink');
     await waitInk(8);
 
-    await tool('Navigate').click();
+    await choose('Navigate');
     await presenter.locator('#next-page').click();
     await audience.waitForFunction(slide => document.querySelector('body > img:not([hidden])')?.getAttribute('src') !== slide, slide);
     await waitInk(0);
@@ -119,13 +123,13 @@ test('public ink follows the exact reveal and recovers privately in a second win
     await waitInk(8);
     await presenter.locator('#enter-fullscreen').click();
     await presenter.waitForFunction(() => document.fullscreenElement?.id === 'slide-stage');
-    await tool('Pen').click();
+    await choose('Pen');
     await drag([.02, .54], [.12, .62]);
     await waitInk(9);
     assert.equal(await audience.locator(projected).getAttribute('src'), slide);
     await surface.press('Control+z');
     await waitInk(8);
-    await tool('Navigate').click();
+    await choose('Navigate');
     await presenter.locator('#edge-next').click();
     await waitInk(0);
     await presenter.locator('#edge-prev').click();
@@ -141,15 +145,15 @@ test('public ink follows the exact reveal and recovers privately in a second win
     assert.equal(await audienceInk.count(), 8);
     assert.deepEqual(await (await audience.request.get(origin + slide)).body(), original);
 
-    await tool('Clear slide').click();
+    await choose('Clear slide');
     await waitInk(0);
-    await tool('Undo').click();
+    await choose('Undo');
     await waitInk(8);
-    await tool('Clear session').click();
-    await tool('Keep marks').click();
+    await choose('Clear session');
+    await choose('Keep marks');
     await waitInk(8);
-    await tool('Clear session').click();
-    await tool('Clear all marks').click();
+    await choose('Clear session');
+    await choose('Clear all marks');
     await waitInk(0);
     await presenter.locator('#audience-status').click();
     await presenter.locator('#end-presenter').click();

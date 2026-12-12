@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add a browser-persisted Script Panel lock. Keep draft reading, explicit Save and external Markdown review available while editing is locked.
+- Close the floating Public Ink toolbar on outside clicks and taps. Keep the selected tool and pass the first gesture through to the slide or control.
+- Add Script Panel and Public Ink browser regressions and update the illustrated User Guide.
+
 - Esc returns from script editing to reading and keeps the unsaved draft. An open suggestion menu, formatting toolbar or dialog is dismissed first.
 - The local session announces newer presentation snapshots even if live broadcasts are missed. Audience View can start while hidden and can recover from delayed or failed slide loads.
 

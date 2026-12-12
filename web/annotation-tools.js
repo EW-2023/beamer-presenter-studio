@@ -84,6 +84,7 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
   const panel = query('section');
   const toggle = query('.public-ink-toggle');
   const feedback = query('.ink-status');
+  const collapsedTool = query('.ink-toggle-tool');
   const width = query('.ink-size input');
   const shape = query('.ink-shapes select');
   const fill = query('.ink-fill input');
@@ -131,9 +132,7 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
     const mode = object?.type || tool;
     const canFill = fillShapes.includes(object?.type ?? (tool === 'shape' ? shapeType : ''));
     controls.dataset.activeTool = tool;
-    const collapsedTool = query('.ink-toggle-tool');
-    collapsedTool.hidden = !panel.hidden || tool === 'navigate';
-    collapsedTool.textContent = toolNames.find(name => name.toLowerCase() === tool);
+    updateDisclosure();
     for (const button of controls.querySelectorAll('[data-tool]')) {
       button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
     }
@@ -274,12 +273,18 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
     draw();
   }
 
+  function updateDisclosure() {
+    const name = toolNames.find(name => name.toLowerCase() === tool);
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    toggle.setAttribute('aria-description', 'Active tool: ' + name);
+    collapsedTool.hidden = !panel.hidden || tool === 'navigate';
+    collapsedTool.textContent = name;
+  }
+
   function showPanel(show) {
     panel.hidden = !show;
-    toggle.setAttribute('aria-expanded', String(show));
     if (!show) closeConfirmation(false);
-    updateControls();
-    draw(false);
+    updateDisclosure();
   }
 
   function hit(event) {
@@ -533,6 +538,9 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
   }
 
   toggle.addEventListener('click', () => showPanel(panel.hidden));
+  document.addEventListener('pointerdown', event => {
+    if (live && !panel.hidden && !event.composedPath().includes(controls)) showPanel(false);
+  }, { capture: true, passive: true });
   panel.addEventListener('wheel', event => event.stopPropagation());
   panel.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -591,15 +599,21 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
   });
   new ResizeObserver(layout).observe(mount);
   document.addEventListener('keydown', event => {
-    if (!live || panel.hidden && tool === 'navigate' || textForm ||
+    if (!live || event.defaultPrevented || event.isComposing || panel.hidden && tool === 'navigate' || textForm ||
         ![svg, handle].includes(event.target) && !controls.contains(event.target)) return;
-    if (event.target.matches('input,select') && !['Escape'].includes(event.key)) return;
+    if (event.target.matches('select, input[type=color]') || event.target.matches('input') && event.key !== 'Escape') return;
     const key = event.key.toLowerCase();
+    if (key === 'escape' && event.repeat) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(key)) {
       handleKeyboard(key === 'y' || event.shiftKey ? 'redo' : 'undo');
     } else if (key === 'delete' && selected) handleKeyboard('delete');
     else if (key === 'escape' && !query('.ink-confirm').hidden) handleKeyboard('keep');
-    else if (key === 'escape' && tool !== 'navigate') {
+    else if (key === 'escape' && !panel.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      showPanel(false);
+      toggle.focus({ preventScroll: true });
+    } else if (key === 'escape' && tool !== 'navigate') {
       event.preventDefault();
       event.stopPropagation();
       setTool('navigate');

@@ -12,7 +12,7 @@ const stage = $('slide-stage');
 const navigatorVisibility = setupNavigatorVisibility($('slide-navigator'), $('toggle-navigator'), $('navigator-list'));
 const root = document.documentElement;
 const defaults = Object.freeze({ theme: 'light', ratio: 55, font: 20, line: 1.62, paragraph: 15,
-  width: 65, previews: true, progress: true, timing: true, status: true, annotations: true, rehearsalControls: false, slideWheel: true, duration: 20 });
+  width: 65, previews: true, progress: true, timing: true, status: true, annotations: true, rehearsalControls: false, slideWheel: true, duration: 20, scriptLocked: false });
 const savedKeys = { ratio: [29, 71], font: [15, 29], line: [1.2, 2.2], paragraph: [6, 30], width: [44, 80], duration: [1, 720] };
 const visibleKeys = ['previews', 'progress', 'timing', 'status', 'annotations', 'rehearsalControls', 'slideWheel'];
 const legacyPrefKey = 'defence-studio.prefs.v1';
@@ -107,7 +107,7 @@ function node(tag, className = '', value = '') {
 function readPreferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(prefKey) ?? localStorage.getItem(legacyPrefKey) ?? '{}');
-    const result = { ...defaults };
+    const result = { ...defaults, scriptLocked: saved.scriptLocked === true };
     if (['light', 'dark'].includes(saved.theme)) result.theme = saved.theme;
     for (const field of visibleKeys) if (typeof saved[field] === 'boolean') result[field] = saved[field];
     for (const [field, [min, max]] of Object.entries(savedKeys)) {
@@ -140,6 +140,7 @@ function applyAppearance() {
 
 function applyPreferences(syncControls = true) {
   applyAppearance();
+  renderScriptLock();
   for (const field of visibleKeys) {
     root.dataset[field] = preferences[field];
     if (syncControls) $('setting-' + field).checked = preferences[field];
@@ -422,7 +423,7 @@ on('script-editor', 'scroll', () => {
 });
 
 function applyEditorFormatting(next) {
-  if (!deck || !edit) return;
+  if (!deck || !edit || preferences.scriptLocked) return;
   const top = editor.scrollTop;
   const direction = editor.selectionDirection;
   script.record(id(), editorSnapshot());
@@ -483,13 +484,23 @@ function renderScript(frameChanged = false) {
   }
   if (frameChanged) reader.scrollTop = scroll.get(id()) ?? 0;
   if (edit) displayEditor(frameChanged);
-  $('toggle-edit').disabled = !frame;
+  renderScriptLock();
   renderFileStatus();
   renderAnnotation();
   language?.refresh();
 }
+function renderScriptLock() {
+  const locked = preferences.scriptLocked;
+  const button = $('toggle-script-lock');
+  button.setAttribute('aria-pressed', String(locked));
+  button.title = locked ? 'Unlock script editing' : 'Lock script editing';
+  button.querySelector('use').setAttribute('href', locked ? '#i-lock' : '#i-unlock');
+  $('toggle-edit').disabled = locked || !deck || !script.frame(id());
+  editor.readOnly = locked;
+}
+
 function toggleEdit(value = !edit, focus = false) {
-  if (value && (!deck || !script.frame(id()))) return;
+  if (value && (preferences.scriptLocked || !deck || !script.frame(id()))) return;
   if (value === edit) return;
   rememberPosition();
   edit = value;
@@ -502,6 +513,12 @@ function toggleEdit(value = !edit, focus = false) {
   if (focus) (edit ? editor : reader).focus();
 }
 on('toggle-edit', 'click', () => toggleEdit(!edit, true));
+on('toggle-script-lock', 'click', () => {
+  preferences.scriptLocked = !preferences.scriptLocked;
+  if (preferences.scriptLocked && edit) toggleEdit(false);
+  renderScriptLock();
+  persist();
+});
 on('reader', 'click', event => {
   if (getSelection()?.toString() || event.target.closest('a,button') ||
       (mode === 'rehearsal' && !preferences.rehearsalControls)) return;
@@ -512,12 +529,14 @@ on('script-editor', 'compositionstart', () => { composingScript = true; });
 on('script-editor', 'compositionend', () => { composingScript = false; });
 on('script-editor', 'blur', () => { composingScript = false; });
 on('script-editor', 'beforeinput', event => {
+  if (!edit || preferences.scriptLocked) { event.preventDefault(); return; }
   if (['historyUndo', 'historyRedo'].includes(event.inputType)) {
     event.preventDefault();
     editHistory(event.inputType === 'historyUndo' ? 'undo' : 'redo');
   } else script.record(id(), editorSnapshot(), event.inputType);
 });
 on('script-editor', 'input', () => {
+  if (!edit || preferences.scriptLocked) return;
   script.update(id(), editor.value);
   historyState();
   renderFileStatus();
@@ -525,7 +544,7 @@ on('script-editor', 'input', () => {
   updateEditorPreview(false);
 });
 function editHistory(direction) {
-  if (!deck || !edit) return;
+  if (!deck || !edit || preferences.scriptLocked) return;
   const next = script.navigateHistory(id(), editorSnapshot(), direction);
   if (!next) return;
   editor.value = next.value;
@@ -702,6 +721,7 @@ function replacementCount() {
   $('replace-next').disabled = !hits;
 }
 on('find-replace', 'click', () => {
+  if (!edit || preferences.scriptLocked) return;
   text('replace-scope', 'Scope · Frame ' + (active + 1) + ' speaking script only');
   $('replace-math').checked = false;
   $('find-text').value = editor.value.slice(editor.selectionStart, editor.selectionEnd);
@@ -712,6 +732,7 @@ on('find-replace', 'click', () => {
 on('find-text', 'input', replacementCount);
 on('replace-math', 'change', replacementCount);
 on('replace-next', 'click', () => {
+  if (!edit || preferences.scriptLocked) return;
   const hits = replaceHits();
   const at = hits.find(position => position >= editor.selectionEnd) ?? hits[0];
   if (at === undefined) return;
@@ -720,6 +741,7 @@ on('replace-next', 'click', () => {
   editor.setSelectionRange(at, at + $('find-text').value.length);
 });
 on('replace-all', 'click', () => {
+  if (!edit || preferences.scriptLocked) return;
   const hits = replaceHits();
   if (!hits.length) return;
   const original = editor.value;
@@ -773,7 +795,7 @@ for (const field of visibleKeys) {
   on('setting-' + field, 'change', event => { preferences[field] = event.target.checked; applyPreferences(false); persist(); });
 }
 on('reset-settings', 'click', () => {
-  preferences = { ...defaults };
+  preferences = { ...defaults, scriptLocked: preferences.scriptLocked };
   $('setting-duration').value = preferences.duration;
   applyPreferences();
   persist();
@@ -1223,6 +1245,7 @@ function languageDocuments(frameId) {
 }
 
 function changeLanguage(frameId, value, start, end, replacementSize, contextual = false) {
+  if (preferences.scriptLocked) return;
   const selected = frameId === id();
   const previous = selected && edit ? editorSnapshot() : { value: script.text(frameId), start, end };
   script.record(frameId, previous);
@@ -1242,6 +1265,7 @@ function changeLanguage(frameId, value, start, end, replacementSize, contextual 
 }
 
 function languageHistory(frameId, direction) {
+  if (preferences.scriptLocked) return false;
   const current = edit ? editorSnapshot() : { value: script.text(frameId), start: 0, end: 0 };
   const next = script.navigateHistory(frameId, current, direction);
   if (!next) return false;
@@ -1257,6 +1281,7 @@ function locateLanguage(frameId, start, end) {
   const index = deck.frames.findIndex(frame => frame.id === frameId);
   if (index < 0) return;
   if (index !== active) go(index);
+  if (preferences.scriptLocked) { reader.focus(); return; }
   toggleEdit(true);
   editor.focus();
   editor.setSelectionRange(start, end);
@@ -1344,7 +1369,7 @@ async function start() {
       button: $('open-language'), open: modal, inline, documents: languageDocuments,
       current: () => deck ? id() : null, live: () => presenter.live,
       editPassage: () => edit && mode !== 'slides', change: changeLanguage, locate: locateLanguage, history: languageHistory,
-      editor, dismissFormatting: () => formattingBar?.dismiss(),
+      canChange: () => !preferences.scriptLocked, editor, dismissFormatting: () => formattingBar?.dismiss(),
     });
     new MutationObserver(() => language.refresh()).observe($('presenter-controls'), {
       attributes: true, attributeFilter: ['hidden'],

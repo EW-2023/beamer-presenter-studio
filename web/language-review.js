@@ -2,7 +2,7 @@ import { analyse, applySuggestion, defaults, dictionaryWord, normaliseWord } fro
 import { setupEditorLanguage } from './spelling-editor.js';
 
 export function setupLanguageReview({ instance, dialog, settings, button, open, inline, documents,
-  current, live, editPassage, change, history, locate, editor, dismissFormatting }) {
+  current, live, editPassage, change, history, locate, canChange, editor, dismissFormatting }) {
   const key = 'studio.language.v1.' + instance;
   const byId = new Map();
   const ignored = new Map();
@@ -138,11 +138,14 @@ export function setupLanguageReview({ instance, dialog, settings, button, open, 
   function render() {
     notify();
     if (!dialog.open) return;
+    const editable = canChange();
+    for (const button of dialog.querySelectorAll('[data-language-history], [data-language-redo]')) button.disabled = !editable;
     const report = currentResults();
     const count = report.reduce((total, doc) => total + doc.issues.length, 0);
     status.textContent = message || (checking ? 'Checking script vocabulary and language…' :
       !checked ? 'Choose a script to check.' : count + (count === 1 ? ' suggestion' : ' suggestions') +
-      ' across ' + report.length + (report.length === 1 ? ' checked section.' : ' checked sections.'));
+      ' across ' + report.length + (report.length === 1 ? ' checked section.' : ' checked sections.')) +
+      (editable ? '' : ' Unlock the script to apply suggestions.');
     const items = document.createDocumentFragment();
     let rendered = 0;
     for (const doc of report) {
@@ -162,7 +165,9 @@ export function setupLanguageReview({ instance, dialog, settings, button, open, 
         const context = labelNode('p', doc.source.slice(Math.max(0, issue.start - 42), Math.min(doc.source.length, issue.end + 42)), 'muted');
         const controls = labelNode('div', '', 'language-issue-actions');
         for (const replacement of issue.suggestions) {
-          controls.append(action(replacement ? 'Accept “' + replacement + '”' : 'Remove', () => accept(doc, issue, replacement)));
+          const button = action(replacement ? 'Accept “' + replacement + '”' : 'Remove', () => accept(doc, issue, replacement));
+          button.disabled = !editable;
+          controls.append(button);
         }
         if (doc.matched) controls.append(action('Go to text', () => {
           if (!fresh(doc, issue)) return;
@@ -194,7 +199,7 @@ export function setupLanguageReview({ instance, dialog, settings, button, open, 
   }
 
   function accept(doc, issue, replacement) {
-    if (!fresh(doc, issue)) return;
+    if (!canChange() || !fresh(doc, issue)) return;
     const next = applySuggestion(doc.source, issue, replacement);
     if (next === null) return;
     change(doc.id, next, issue.start, issue.end, replacement.length);

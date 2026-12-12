@@ -175,6 +175,7 @@ button.primary:not(:disabled):hover { background: var(--accent); color: var(--on
 .planned-time { color: var(--muted); white-space: nowrap; font-size: 11px; font-variant-numeric: tabular-nums; }
 .script-tools { display: flex; align-items: center; gap: 6px; }
 .script-tools .icon-button { color: var(--sub); }
+.script-tools .script-lock[aria-pressed="true"] { color: var(--accent); background: var(--hover); }
 .edit-button { color: var(--sub); font-size: 12px; }
 .save-script { min-width: 63px; min-height: 31px; font-size: 12px; }
 .save-script:disabled { background: transparent; color: var(--muted); border-color: var(--heavy-line); opacity: .72; }
@@ -247,6 +248,7 @@ button.primary:not(:disabled):hover { background: var(--accent); color: var(--on
 .time-controls .icon { width: 16px; height: 16px; }
 :root[data-timing="false"] [data-mode="standard"] .timer { visibility: hidden; }
 :root[data-rehearsal-controls="false"] [data-mode="rehearsal"] .script-tools { visibility: hidden; }
+:root[data-rehearsal-controls="false"] [data-mode="rehearsal"] .script-lock { visibility: visible; }
 :root[data-rehearsal-controls="false"] [data-mode="rehearsal"] .utilities > .utility,
 :root[data-rehearsal-controls="false"] [data-mode="rehearsal"] #open-settings { display: none; }
 :root[data-rehearsal-controls="false"] [data-mode="rehearsal"] .chrome-actions { border-inline-start: 0; }
