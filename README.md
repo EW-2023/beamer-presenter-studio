@@ -2,8 +2,6 @@
 
 Beamer Presenter Studio is a Windows app for practising and giving a talk. It puts your slides beside your speaking script and a timer. When you present, you can put just the slides and any public marks on a second screen. You can also save slides and scripts together as a rehearsal PDF. The launcher opens the studio in your desktop browser.
 
-This distribution is release candidate **0.1.0-rc.2**. See the [changelog](CHANGELOG.md) and [licensing and dependency notes](THIRD_PARTY_NOTICES.md) before publishing or redistributing it.
-
 - [Illustrated User Guide (PDF)](Beamer%20Presenter%20Studio%20-%20User%20Guide.pdf)
 - [Setup and migration guide, with optional AI prompts](AI_Setup_and_Migration_Guide.md)
 - [Neutral compatibility reference](AI_Setup_and_Migration_Guide.md#neutral-compatibility-reference)
@@ -176,11 +174,11 @@ On launch, step through both Opening reveals, then verify the mean frame and its
 
 ## Maintainer checks
 
-Run `node --test` in the application folder. TeX and Poppler are needed for the build and shutdown fixtures. For the optional browser tests, launch a neutral disposable copy with the Windows launcher, set `STUDIO_BROWSER_TEST_URL` to its printed loopback address, and run `node --test tests/annotation-browser.test.mjs tests/presentation-browser.test.mjs tests/rehearsal-export-browser.test.mjs`. Use an available Playwright installation and a compatible Chromium browser. The public launcher needs neither Playwright nor npm.
+Run `node --test` in the application folder. Build and shutdown tests use TeX and Poppler. Check the skipped count. Browser tests need a separate Playwright installation and a compatible browser. Neither Playwright nor npm is needed to launch the app.
+
+See [maintenance and browser checks](docs/MAINTAINING.md) for the test settings. Use a disposable copy for browser tests because some save changes to the script and private notes.
 
 ## Third-party notices
 
 Keep the bundled [KaTeX and mathematical font notice](web/vendor/KaTeX-LICENSE.txt), [BBM font notice](web/vendor/BBM-LICENSE.txt), and [SCOWL spelling word list notice](web/vendor/SPELLING-NOTICE.txt) with their corresponding files. The guide embeds TeX Gyre, Latin Modern, American Mathematical Society and BBM fonts in the PDF. Their font packages are available through TeX Live. [TeX Gyre](https://ctan.org/pkg/tex-gyre), [Latin Modern](https://ctan.org/pkg/lm), [AMSFonts](https://ctan.org/pkg/amsfonts), [BBM](https://ctan.org/pkg/bbm).
-
-For maintainers, see [guide maintenance](docs/MAINTAINING.md). Run `node --test` from the app folder for the core suite. Live-build tests need TeX and Poppler, and opt-in browser tests use a separate Playwright installation and disposable test data.
 

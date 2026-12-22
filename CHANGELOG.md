@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Speed up Windows startup, reuse unchanged slide files and reduce repeated work during editing and background checks.
+- Keep the script toolbar within narrow panels and preserve keyboard focus when reviewing external note changes.
+- Expand regression tests and update maintenance and AI troubleshooting guidance.
+
 - Add a browser-persisted Script Panel lock. Keep draft reading, explicit Save and external Markdown review available while editing is locked.
 - Close the floating Public Ink toolbar on outside clicks and taps. Keep the selected tool and pass the first gesture through to the slide or control.
 - Add Script Panel and Public Ink browser regressions and update the illustrated User Guide.

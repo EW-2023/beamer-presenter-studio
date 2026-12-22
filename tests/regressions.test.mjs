@@ -5,11 +5,60 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { boundFrames, sourceFrames, titleMarkup, titleText } from '../tools/deck.mjs';
 import { assembleScript, parseScript } from '../tools/script-format.mjs';
-import { ScriptDocument } from '../web/documents.js';
+import { PreparationDocument, ScriptDocument } from '../web/documents.js';
 import { exportPage, vectorPage } from '../tools/slide-export.mjs';
 import katex from '../web/bbm.js';
 import { mathRanges } from '../web/script-syntax.js';
 import { analyse, applySuggestion, defaults, proseRanges } from '../web/language-rules.js';
+
+test('preparation tracks reverted notes, questions and edits during a save against the correct baseline', async () => {
+  let finish;
+  const prep = new PreparationDocument('notes', (_, payload) => new Promise(resolve => {
+    finish = () => resolve({ revision: 'two', content: payload.content });
+  }), () => {});
+  const original = { frames: { f01: { annotation: '', private: 'A', pronunciation: '' } },
+    questions: [{ id: 'question1', question: 'Why?', answer: 'Because.' }] };
+  prep.accept({ revision: 'one', content: original }, false);
+  prep.note('f02', 'annotation', 'temporary');
+  assert.ok(prep.dirty);
+  prep.note('f02', 'annotation', '');
+  assert.ok(!prep.dirty);
+  prep.data.questions[0].answer = 'New';
+  assert.ok(prep.dirty);
+  prep.data.questions[0].answer = 'Because.';
+  assert.ok(!prep.dirty);
+  prep.note('f01', 'private', 'B');
+  const saving = prep.save();
+  prep.note('f01', 'private', 'A');
+  finish();
+  assert.ok(await saving);
+  assert.equal(prep.original.frames.f01.private, 'B');
+  assert.equal(prep.notes('f01').private, 'A');
+  assert.ok(prep.dirty);
+  prep.note('f01', 'private', 'B');
+  assert.ok(!prep.dirty);
+  prep.accept({ revision: 'three', content: original }, true);
+  assert.ok(prep.dirty);
+  prep.accept({ revision: 'three', content: original }, false);
+  assert.ok(!prep.dirty);
+});
+
+test('each migration guide prompt link leads to one copyable block with documented fields', async () => {
+  const guide = await readFile(new URL('../AI_Setup_and_Migration_Guide.md', import.meta.url), 'utf8');
+  const links = new Set([...guide.matchAll(/\(#(prompt-\d+)\)/g)].map(match => match[1]));
+  const [instructions, ...sections] = guide.split(/<a name="(?=prompt-\d+")/);
+  assert.ok(sections.length >= 5);
+  assert.equal(links.size, sections.length);
+  for (const section of sections) {
+    const anchor = section.split('"', 1)[0];
+    assert.ok(links.delete(anchor), anchor);
+    const blocks = [...section.matchAll(/^~~~text\r?\n([\s\S]*?)^~~~\r?$/gm)];
+    assert.equal(blocks.length, 1, anchor);
+    const fields = blocks[0][1].match(/\[[A-Z _,]+\]/g);
+    assert.ok(fields?.length, anchor);
+    for (const field of fields) assert.ok(instructions.includes('| `' + field + '` |'), field);
+  }
+});
 
 const tex = String.raw;
 const frame = (name, body) => tex`\begin{frame}{${name}}

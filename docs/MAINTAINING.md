@@ -1,4 +1,24 @@
-# Maintaining the user guide
+# Maintaining Beamer Presenter Studio
+
+## Check a change
+
+Run the core tests from the app folder with `node --test`. Record failures and skipped checks separately. For browser tests, use a fresh PowerShell window. Set `STUDIO_BROWSER_PATH` to the full path of the Brave or Chrome executable. If Playwright is installed elsewhere, set `STUDIO_PLAYWRIGHT_MODULE` to its `index.mjs`. These are variables for that PowerShell window only.
+
+| Check | Setting and command |
+| --- | --- |
+| Private drafts, invalid text encoding and keyboard focus during a file conflict | Set `STUDIO_LIFECYCLE_BROWSER` to `preparation` and run `node --test tests/lifecycle-browser.test.mjs`. |
+| Revision switching, slide retirement and restart | Use the same command with `STUDIO_LIFECYCLE_BROWSER` set to `inactive`. Keep the desktop available for the browser windows. Allow several minutes for old slides to expire. |
+| Ten consecutive title edits and script associations | Set `STUDIO_IDENTITY_BROWSER` to `1` and run `node --test tests/identity-browser.test.mjs`. |
+
+Those tests create their own temporary apps. For tests that use `STUDIO_BROWSER_TEST_URL`, launch a disposable copy with the sample deck and keep a studio tab open. Use the loopback address printed by that copy. If testing external edits, set `STUDIO_BROWSER_TEST_SCRIPT` to the absolute path of **that copy's** `source/script.md`. Run tests that share the same files one at a time.
+
+`node --test --test-concurrency=1 tests/browser.test.mjs tests/annotation-browser.test.mjs tests/presentation-browser.test.mjs tests/rehearsal-export-browser.test.mjs`
+
+## Measure performance
+
+Use the same deck, browser, display size and power settings for both versions. Time a first build, a launch with prepared slides and reopening a running studio separately. For a rebuild, compare the slide bytes and frame associations before comparing times. For editing, check typing with a large notes file, returning to the original text, and a second edit made while Save is in progress. For projection, measure the time to the correct decoded slide and marks. Record the median and slowest run alongside the number of trials. A faster individual operation alone cannot establish the speed of the whole presentation.
+
+## Maintaining the user guide
 
 The README, illustrated PDF and AI setup and migration guide document the standalone edition. Review all three whenever user-facing behaviour changes, including source discovery, accepted syntax, identities, compilers, rendering, diagnostics, editing and sync, presenter controls, cache retirement, shutdown and distribution. A change without documentation impact does not require a PDF rebuild.
 

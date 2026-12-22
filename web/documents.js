@@ -218,7 +218,24 @@ export class PreparationDocument extends DiskDocument {
   original = { frames: {}, questions: [] };
   data = structuredClone(this.original);
 
-  get dirty() { return JSON.stringify(this.original) !== JSON.stringify(this.data); }
+  #changedFrames = new Set();
+
+  // Compare only the edited frame while typing. Q&A entries are small records
+  // edited in place, so compare their fields directly without copying the text.
+  #trackFrame(id) {
+    if (JSON.stringify(this.original.frames[id]) === JSON.stringify(this.data.frames[id])) {
+      this.#changedFrames.delete(id);
+    } else this.#changedFrames.add(id);
+  }
+
+  get dirty() {
+    const saved = this.original.questions;
+    return this.#changedFrames.size > 0 || saved.length !== this.data.questions.length ||
+      saved.some(({ id, question, answer }, i) => {
+        const draft = this.data.questions[i];
+        return id !== draft.id || question !== draft.question || answer !== draft.answer;
+      });
+  }
   snapshot() { return JSON.stringify(this.data); }
   save() { return this.write({ content: structuredClone(this.data) }); }
 
@@ -226,7 +243,14 @@ export class PreparationDocument extends DiskDocument {
     const preserve = retain === null || (retain !== undefined && retain !== this.snapshot());
     this.revision = data.revision;
     this.original = data.content;
+    this.#changedFrames.clear();
     if (!preserve) this.data = structuredClone(data.content);
+    else {
+      // Edits during a save or a retained draft now have a new disk baseline.
+      for (const id of new Set([...Object.keys(this.original.frames), ...Object.keys(this.data.frames)])) {
+        this.#trackFrame(id);
+      }
+    }
     this.issue = '';
     this.external = '';
     this.sync = '';
@@ -240,5 +264,6 @@ export class PreparationDocument extends DiskDocument {
     const current = { ...this.notes(id), [type]: value };
     if (Object.values(current).some(Boolean)) this.data.frames[id] = current;
     else delete this.data.frames[id];
+    this.#trackFrame(id);
   }
 }

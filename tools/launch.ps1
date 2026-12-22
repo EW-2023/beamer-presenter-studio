@@ -53,8 +53,19 @@ try {
     } else {
         $ports = 41752..41756
     }
+    # Windows PowerShell can spend a full second probing each unused port.
+    # Keep the identity handshake for listeners and fall back if enumeration is unavailable.
+    $listening = $null
+    try {
+        $listening = @([System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
+            ForEach-Object { $_.Port })
+    } catch { $listening = $null }
     $free = @()
     foreach ($port in $ports) {
+        if ($null -ne $listening -and $port -notin $listening) {
+            $free += $port
+            continue
+        }
         $address = 'http://127.0.0.1:' + $port
         $running = Get-StudioIdentity $address
         if ($running.instance -eq $instance -and $running.sessionShutdown -and $running.revisionRetirement) {

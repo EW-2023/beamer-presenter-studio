@@ -201,6 +201,12 @@ test('navigation controls fit at narrow widths and throughout the divider range'
           header: overhang('.modes', '.topbar'),
           slideToolbar: overhang('.slide-heading-actions', '.slides-panel'),
           scriptToolbar: overhang('.script-tools', '.script-panel'),
+          scriptButtons: Math.max(...[...document.querySelectorAll('.script-tools button')].map(button => {
+            const box = button.getBoundingClientRect();
+            const header = bounds('.script-heading');
+            return Math.max(header.left - box.left, box.right - header.right,
+              header.top - box.top, box.bottom - header.bottom, 25 - box.width, 25 - box.height);
+          })),
           navigation: overhang('.transport-controls', '.slides-panel'),
           previousPreview: overlap('#previous-preview', '#previous-frame'),
           nextPreview: overlap('#next-preview', '#next-frame'),
@@ -212,7 +218,7 @@ test('navigation controls fit at narrow widths and throughout the divider range'
       assert.equal(await page.locator('#frame-position').textContent(), current);
     }
 
-    for (const width of [320, 360, 760, 761, 1024, 1280, 1920]) {
+    for (const width of [320, 360, 760, 761, 850, 1024, 1152, 1280, 1920]) {
       await page.setViewportSize({ width, height: 680 });
       await sidebar(page, true);
       await fit(width + 'px with navigator');

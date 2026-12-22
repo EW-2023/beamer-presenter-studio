@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { open, readFile, readdir, rename, rm, mkdir, mkdtemp, lstat, realpath, link, copyFile } from 'node:fs/promises';
+import { open, readFile, writeFile, readdir, rename, rm, mkdir, mkdtemp, lstat, realpath, link, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { watch } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -444,15 +444,14 @@ async function reusablePages(previous) {
   return reusable;
 }
 
-async function reuseVector(fingerprint, path, reusable) {
-  const prior = reusable.byHash.get(fingerprint);
-  if (!prior) return;
-  const temporary = path + '.link';
-  try {
-    await link(prior, temporary);
-    await rename(temporary, path);
-  } catch { /* Keep the new copy on filesystems without hard links. */ }
-  finally { await rm(temporary, { force: true }); }
+// The destination is a fresh, unpublished generation. Link verified identical
+// bytes first so unchanged slides need no temporary file or durable rewrite.
+async function storeVector(path, bytes, prior) {
+  if (prior) {
+    try { await link(prior, path); return; }
+    catch { /* A retired file or a filesystem without hard links needs a copy. */ }
+  }
+  await atomicWrite(path, bytes);
 }
 
 async function createAssets({ pdf, nav, tex, profile, generation, directory, previous, renderDir }) {
@@ -489,9 +488,9 @@ async function createAssets({ pdf, nav, tex, profile, generation, directory, pre
         const path = join(directory, page + '.svg');
         const { bytes, size } = await exportPage(tool, renderDir, page);
         sizes[page - 1] = size;
-        await atomicWrite(path, bytes);
-        fingerprints[page - 1] = hash(bytes);
-        await reuseVector(fingerprints[page - 1], path, reusable);
+        const fingerprint = hash(bytes);
+        fingerprints[page - 1] = fingerprint;
+        await storeVector(path, bytes, reusable.byHash.get(fingerprint));
       }
     } catch (error) { exportError ??= error; }
   }));
@@ -582,7 +581,8 @@ async function compile(profile) {
       if (!inside(origin, path)) throw new Error('A source dependency falls outside the configured source tree.');
       const copy = join(mirror, relative(origin, path));
       await mkdir(dirname(copy), { recursive: true });
-      await atomicWrite(copy, bytes);
+      // Private scratch inputs are consumed only after the mirror is complete.
+      await writeFile(copy, bytes, { flag: 'wx' });
     }
     const target = join(mirror, relative(origin, profile.active));
     const cwd = dirname(target);

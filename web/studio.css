@@ -167,7 +167,7 @@ button.primary:not(:disabled):hover { background: var(--accent); color: var(--on
 .divider:hover span, .divider.dragging span, .divider:focus-visible span { background: var(--accent); }
 
 .script-panel {
-  min-width: 0; min-height: 0; display: grid; grid-template: 62px auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0; min-height: 0; display: grid; grid-template: minmax(62px, auto) auto auto minmax(0, 1fr) / minmax(0, 1fr);
   container: script / inline-size; background: var(--surface);
 }
 .script-heading { padding: 0 25px 0 31px; border-bottom: 1px solid var(--line); }
@@ -409,9 +409,17 @@ button.primary:not(:disabled):hover { background: var(--accent); color: var(--on
   .navigator-toggle { width: 35px; }
   .navigator-toggle span { display: none; }
 }
-@container script (max-width: 355px) {
+@container script (max-width: 430px) {
   .script-heading { flex-wrap: wrap; align-content: center; gap: 1px 5px; padding-inline: 10px; }
   .edit-button { padding-inline: 6px; }
+  .script-tools { flex-wrap: wrap; }
+}
+@container script (max-width: 275px) {
+  .script-heading { padding: 4px 6px; }
+  .script-tools { gap: 2px; }
+  .script-tools .icon-button { width: 32px; }
+  .edit-button .icon { display: none; }
+  .save-script { min-width: 50px; padding-inline: 6px; }
 }
 @media (min-width: 761px) {
   .reader, .edit-panel { overscroll-behavior-y: contain; }
@@ -419,7 +427,7 @@ button.primary:not(:disabled):hover { background: var(--accent); color: var(--on
 @media (max-height: 690px) and (min-width: 761px) {
   #studio { grid-template-rows: 50px minmax(0, 1fr) 42px; }
   .slides-panel { grid-template-rows: 51px minmax(0, 1fr) 84px; }
-  .script-panel { grid-template-rows: 51px auto auto minmax(0, 1fr); }
+  .script-panel { grid-template-rows: minmax(51px, auto) auto auto minmax(0, 1fr); }
   .preview { height: 75px; max-width: 87px; }
   .reader { padding-top: 20px; }
 }

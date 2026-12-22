@@ -56,7 +56,9 @@ export function setupPresenter({ current, committedAnnotations, saveAudienceStat
   }
 
   function render() {
-    $('presenter-controls').hidden = !session;
+    // A hidden attribute mutation triggers language review across the script.
+    const controls = $('presenter-controls');
+    if (controls.hidden !== !session) controls.hidden = !session;
     $('end-presenter').hidden = !session;
     $('presenter-queued').hidden = !session || !queued;
     $('review-live-deck').hidden = !session || !queuedDeck;

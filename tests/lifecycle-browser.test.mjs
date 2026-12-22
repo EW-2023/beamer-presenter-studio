@@ -15,6 +15,7 @@ import { inactiveAfter, receiptName, revisionId } from '../tools/revision-cache.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const browserPath = process.env.STUDIO_BROWSER_PATH;
 const modulePath = process.env.STUDIO_PLAYWRIGHT_MODULE;
+const preparationRun = process.env.STUDIO_LIFECYCLE_BROWSER === 'preparation';
 const annotationRun = process.env.STUDIO_LIFECYCLE_BROWSER === 'annotations';
 const inactiveRun = process.env.STUDIO_LIFECYCLE_BROWSER === 'inactive';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -112,8 +113,45 @@ function imageGeneration(page, selector, generation) {
     image.src.includes('/' + generation + '/') && image.complete && image.naturalWidth > 0), { selector, generation });
 }
 
-test('normal launcher keeps a live presentation pinned, publishes the replacement, and retires released slides', {
-  skip: process.platform !== 'win32' || (!annotationRun && !inactiveRun && process.env.STUDIO_LIFECYCLE_BROWSER !== '1') || !browserPath,
+async function checkPreparation(page, service, app) {
+  const path = join(app, 'data', 'Preparation.json');
+  await page.locator('#open-notes').click();
+  await page.locator('[data-note="private"]').click();
+  await page.locator('#edit-note').click();
+  const editor = page.locator('#note-editor');
+  const save = page.locator('#save-notes');
+  const original = await editor.inputValue();
+  assert.equal(original, 'Private notes.');
+  await editor.fill('Draft');
+  assert.ok(await save.isEnabled());
+  await editor.fill(original);
+  assert.ok(await save.isDisabled());
+  await editor.fill('New private note');
+  await save.click();
+  await page.locator('#notes-status', { hasText: 'Saved to file' }).waitFor();
+  const saved = JSON.parse(await readFile(path, 'utf8'));
+  assert.equal(saved.frames[first].private, 'New private note');
+  await editor.fill('Keep this draft');
+  await writeFile(path, Buffer.from([0xff]));
+  await until(async () => (await service.json('/api/status')).revisions.notes.error?.includes('UTF-8'), 'invalid notes encoding');
+  saved.frames[first].private = 'External version';
+  await writeFile(path, JSON.stringify(saved));
+  const review = page.locator('#notes-status button');
+  await review.focus();
+  const nextPoll = () => page.waitForResponse(response => response.url() === service.origin + '/api/status');
+  await nextPoll();
+  await nextPoll();
+  assert.ok(await review.evaluate(button => button === document.activeElement));
+  await review.click();
+  await page.locator('#keep-local').click();
+  assert.equal(await editor.inputValue(), 'Keep this draft');
+  assert.ok(await save.isEnabled());
+  assert.equal((await service.json('/api/notes')).content.frames[first].private, 'External version');
+}
+
+test(preparationRun ? 'normal launcher preserves draft and Review focus across status polls' :
+  'normal launcher keeps a live presentation pinned, publishes the replacement, and retires released slides', {
+  skip: process.platform !== 'win32' || (!preparationRun && !annotationRun && !inactiveRun && process.env.STUDIO_LIFECYCLE_BROWSER !== '1') || !browserPath,
   timeout: inactiveAfter + 335_000,
 }, async t => {
   const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
@@ -165,6 +203,10 @@ test('normal launcher keeps a live presentation pinned, publishes the replacemen
     const activeSlide = '.stage-image:not([hidden])';
     const projectedSlide = '#front:not([hidden]), #back:not([hidden])';
     await imageGeneration(page, activeSlide, initial.generation);
+    if (preparationRun) {
+      await checkPreparation(page, service, app);
+      return;
+    }
     const original = await inventory(assets);
     assert.deepEqual(initial.frames.map(item => [item.id, item.pages]), [[first, [1, 2]], [second, [3]]]);
     assert.equal(initial.frames[0].scriptId, scriptId);

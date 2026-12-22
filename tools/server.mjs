@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { isUtf8 } from 'node:buffer';
 import { readFile, readdir, lstat } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { TextDecoder } from 'node:util';
@@ -68,7 +69,11 @@ async function safeRead(path, limit = maxBytes) {
 
 async function getFile(path) {
   const bytes = await safeRead(path);
-  try { return { revision: hash(bytes), raw: decode.decode(bytes) }; }
+  return decodeFile(path, bytes, hash(bytes));
+}
+
+function decodeFile(path, bytes, revision) {
+  try { return { revision, raw: decode.decode(bytes) }; }
   catch { throw failure(422, basename(path) + ' must be valid UTF-8.'); }
 }
 
@@ -129,13 +134,14 @@ function syncScript() {
     let file;
     const deck = currentDeck();
     try {
-      file = await getFile(scriptPath);
-      if (observedScript?.revision === file.revision && observedScriptDeck === deck) return observedScript;
+      const bytes = await safeRead(scriptPath);
+      const revision = hash(bytes);
+      if (observedScript?.revision === revision && observedScriptDeck === deck) return observedScript;
+      file = decodeFile(scriptPath, bytes, revision);
       if (observedScript && writes.has(scriptPath)) return observedScript;
       if (observedScript) {
         await delay(100);
-        const latest = await getFile(scriptPath);
-        if (latest.revision !== file.revision) return observedScript;
+        if (hash(await safeRead(scriptPath)) !== revision) return observedScript;
       }
       return await rememberScript(scriptFile(file, deck), deck);
     } catch (error) {
@@ -144,6 +150,15 @@ function syncScript() {
     }
   })().finally(() => { checkingScript = null; });
   return checkingScript;
+}
+
+// Share only in-flight reads. Every new poll still checks the actual bytes,
+// including edits with an unchanged file size or modification time.
+let checkingNotes;
+async function notesRevision() {
+  const bytes = await safeRead(notesPath);
+  if (!isUtf8(bytes)) throw failure(422, basename(notesPath) + ' must be valid UTF-8.');
+  return hash(bytes);
 }
 
 function publicDocument(kind, { revision, content }) {
@@ -402,9 +417,11 @@ async function handle(req, res) {
       if (req.method === 'GET' && route === '/api/status') {
         const viewed = req.headers['x-studio-generation'];
         if (revisionId.test(viewed ?? '') && generations.has(viewed)) leases.set(viewed, Date.now());
-        const revisions = { script: await syncScript() };
-        try { revisions.notes = (await getFile(notesPath)).revision; }
-        catch (error) { revisions.notes = { error: error.status ? error.message : 'The file could not be read.' }; }
+        checkingNotes ??= notesRevision()
+          .catch(error => ({ error: error.status ? error.message : 'The file could not be read.' }))
+          .finally(() => { checkingNotes = null; });
+        const [script, notes] = await Promise.all([syncScript(), checkingNotes]);
+        const revisions = { script, notes };
         return json(res, 200, { key: secret, deck: deckStatus(), revisions });
       }
       if (req.method === 'POST' && route === '/api/rebuild') {

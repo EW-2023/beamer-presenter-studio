@@ -241,6 +241,9 @@ test('an export keeps its captured deck while a replacement builds', {
     const started = new Promise(resolve => { startFetch = resolve; });
     const hold = new Promise(resolve => { finishFetch = resolve; });
     await studio.route(origin + afterAsset, async route => {
+      // The server may publish before the workspace polls. Hold only the export
+      // copy, otherwise this route can deadlock the stage image awaited below.
+      if (route.request().resourceType() !== 'fetch') { await route.continue(); return; }
       startFetch();
       await hold;
       await route.abort().catch(() => {});

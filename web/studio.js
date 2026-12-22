@@ -22,6 +22,7 @@ let prefKey = legacyPrefKey;
 let preferences = readPreferences();
 let key = '';
 let deck = null;
+let framePositions = new Map();
 let active = 0;
 let overlay = 0;
 let mode = 'standard';
@@ -96,7 +97,10 @@ function svgButton(id, symbol, label) {
   button.setAttribute('aria-label', label);
   button.title = label;
 }
-function show(id, visible = true) { $(id).hidden = !visible; }
+function show(id, visible = true) {
+  const element = $(id);
+  if (element.hidden !== !visible) element.hidden = !visible;
+}
 function node(tag, className = '', value = '') {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -190,7 +194,13 @@ function settle(now = performance.now()) {
   timer.bank = elapsed(now);
   timer.started = now;
 }
-function pause() { settle(); timer.started = null; renderClock(); }
+let clockTick;
+function pause() {
+  settle();
+  clearInterval(clockTick);
+  timer.started = null;
+  renderClock();
+}
 function timeText(milliseconds) {
   const seconds = Math.floor(milliseconds / 1000);
   return countLabel(Math.floor(seconds / 60)) + ':' + countLabel(seconds % 60);
@@ -208,17 +218,18 @@ function renderClock() {
   $('timer-reset').disabled = !timer.bank && !running;
 }
 on('timer-toggle', 'click', () => {
-  if (timer.started === null) timer.started = performance.now();
-  else pause();
+  if (timer.started !== null) return pause();
+  timer.started = performance.now();
+  clockTick = setInterval(renderClock, 250);
   renderClock();
 });
 on('timer-reset', 'click', () => {
+  clearInterval(clockTick);
   timer.frames.clear();
   timer.bank = 0;
   timer.started = null;
   renderClock();
 });
-setInterval(renderClock, 250);
 
 function slideUrl(page) { return '/slides/' + deck.generation + '/' + page + '.svg'; }
 function updateStage() {
@@ -568,7 +579,8 @@ function renderFileStatus() {
   $('file-dot').parentElement.dataset.quiet = !connectionIssue && !prepStatus && tone === 'ok';
   const issue = connectionIssue || script.sync || (script.external ? status + '.' : script.issue);
   show('script-alert', Boolean(issue));
-  $('script-alert').querySelector('span').textContent = issue;
+  const alert = $('script-alert').querySelector('span');
+  if (alert.textContent !== issue) alert.textContent = issue;
   show('review-script', Boolean(script.external));
   $('save-script').disabled = !script.dirty || script.busy || Boolean(script.sync);
   text('save-script', script.busy ? 'Saving…' : 'Save');
@@ -822,8 +834,11 @@ function renderPrepStatus() {
   const [status] = prep.status();
   for (const [out, save] of [['notes-status', 'save-notes'], ['qa-status', 'save-qa']]) {
     const target = $(out);
-    target.replaceChildren(document.createTextNode(prep.sync || prep.issue || status));
-    if (prep.external) {
+    const message = prep.sync || prep.issue || status;
+    if (target.firstChild?.nodeValue !== message || Boolean(target.querySelector('button')) !== Boolean(prep.external)) {
+      target.replaceChildren(document.createTextNode(message));
+    }
+    if (prep.external && !target.querySelector('button')) {
       const button = node('button', '', 'Review');
       button.type = 'button';
       button.addEventListener('click', () => showReview(prep));
@@ -837,7 +852,7 @@ function renderPrepStatus() {
 
 function renderNotes() {
   if (!noteFrame) return;
-  const index = deck.frames.findIndex(frame => frame.id === noteFrame.id);
+  const index = framePositions.get(noteFrame.id) ?? -1;
   $('note-context').replaceChildren(document.createTextNode(index < 0 ? 'Removed frame · ' : 'Frame ' + (index + 1) + ' · '));
   inline($('note-context'), frameTitle(deck.frames[index] ?? noteFrame));
   document.querySelectorAll('[data-note]').forEach(button =>
@@ -1015,7 +1030,7 @@ function showScriptReview() {
   $('import-file').disabled = false;
   const list = node('ul');
   for (const [frameId, conflict] of script.conflicts) {
-    const index = deck.frames.findIndex(frame => frame.id === frameId);
+    const index = framePositions.get(frameId) ?? -1;
     const title = conflict.disk?.title ?? conflict.baseline?.title ?? frameId;
     const item = node('li');
     inline(item, (index < 0 ? 'Script ' + frameId + ' · ' : 'Slide ' + (index + 1) + ' · ') + title);
@@ -1060,7 +1075,7 @@ function renderBuild() {
   const missing = script.revision ? deck?.frames.flatMap((frame, i) =>
     script.frames[frame.id] ? [] : [String(i + 1) + ' (' + frame.title + ')']) ?? [] : [];
   const unplaced = script.revision ? Object.keys(script.frames).filter(frameId =>
-    !deck?.frames.some(frame => frame.id === frameId)) : [];
+    !framePositions.has(frameId)) : [];
   const mapping = [
     missing.length ? 'Slides without a confirmed script: ' + missing.join(', ') + '.' : '',
     unplaced.length ? 'Scripts kept on disk without a matching slide: ' + unplaced.join(', ') + '.' : '',
@@ -1091,6 +1106,7 @@ function assignDeck(fresh) {
     if ($('replace-dialog').open) $('replace-dialog').close();
   }
   deck = fresh;
+  framePositions = new Map(deck.frames.map((frame, index) => [frame.id, index]));
   session.open(deck.generation);
   active = restored < 0 ? Math.min(active, deck.frames.length - 1) : restored;
   overlay = restored < 0 ? 0 : Math.min(overlay, currentFrame().pages.length - 1);
@@ -1229,18 +1245,17 @@ function languageDocuments(frameId) {
   if (frameId) {
     const section = script.frame(frameId);
     if (!section) return [];
-    const index = deck?.frames.findIndex(frame => frame.id === frameId) ?? -1;
+    const index = framePositions.get(frameId) ?? -1;
     return [{ id: frameId, source: script.text(frameId), title: deck?.frames[index]?.title ?? section.title,
       position: index + 1, matched: index >= 0 }];
   }
-  const activeFrames = new Map(deck?.frames.map((frame, index) => [frame.id, { frame, index }]));
-  const candidates = [...new Set([...activeFrames.keys(), ...Object.keys(script.frames), ...Object.keys(script.drafts)])];
+  const candidates = [...new Set([...framePositions.keys(), ...Object.keys(script.frames), ...Object.keys(script.drafts)])];
   return candidates.flatMap(id => {
     const section = script.frame(id);
     if (!section) return [];
-    const active = activeFrames.get(id);
-    return [{ id, source: script.text(id), title: active?.frame.title ?? section.title,
-      position: active ? active.index + 1 : 0, matched: Boolean(active) }];
+    const index = framePositions.get(id) ?? -1;
+    return [{ id, source: script.text(id), title: deck?.frames[index]?.title ?? section.title,
+      position: index + 1, matched: index >= 0 }];
   });
 }
 
@@ -1278,7 +1293,7 @@ function languageHistory(frameId, direction) {
 }
 
 function locateLanguage(frameId, start, end) {
-  const index = deck.frames.findIndex(frame => frame.id === frameId);
+  const index = framePositions.get(frameId) ?? -1;
   if (index < 0) return;
   if (index !== active) go(index);
   if (preferences.scriptLocked) { reader.focus(); return; }
