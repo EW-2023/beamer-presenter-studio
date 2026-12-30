@@ -131,6 +131,60 @@ test('the floating ink toolbar dismisses on the first outside gesture and keeps 
   }, { hasTouch: true });
 });
 
+test('preview clicks and taps dismiss editing and ink without saving or consuming the next action', {
+  skip: !origin, timeout: 45000,
+}, async () => {
+  await inStudio(async (page, context) => {
+    const edit = page.locator('#toggle-edit');
+    const editor = page.locator('#script-editor');
+    const reader = page.locator('#reader');
+    const ink = page.locator('.public-ink-toggle');
+    const panel = page.locator('#public-ink-panel');
+    const revision = async () => (await (await page.request.get(origin + '/api/script')).json()).revision;
+    const before = await revision();
+    await edit.click();
+    const original = await editor.inputValue();
+    const draft = 'Fresh preview cue $x_0$';
+    await editor.fill(draft);
+    await editor.click();
+    assert.ok(await editor.isVisible());
+    // KaTeX passes pointer input through to the enclosing paragraph.
+    const formula = await page.locator('#editor-preview .katex').boundingBox();
+    await page.mouse.click(formula.x + formula.width / 2, formula.y + formula.height / 2);
+    await reader.waitFor();
+    assert.match(await reader.innerText(), /Fresh preview cue/);
+    assert.equal(await reader.locator('.katex').count(), 1);
+    await edit.click();
+    assert.equal(await editor.inputValue(), draft);
+    await page.locator('#undo').click();
+    assert.equal(await editor.inputValue(), original);
+    await page.locator('#redo').click();
+    assert.equal(await editor.inputValue(), draft);
+    await page.locator('.editor-preview .overline').tap();
+    await reader.waitFor();
+    const audience = await openAudience(page, context);
+    await page.bringToFront();
+    await edit.tap();
+    await ink.tap();
+    await reader.waitFor();
+    await panel.waitFor();
+    await panel.locator('[data-tool="pen"]').tap();
+    await edit.tap();
+    await panel.waitFor({state:'hidden'});
+    await editor.waitFor();
+    await ink.press('Enter');
+    await panel.waitFor();
+    await page.locator('#editor-preview-scroll').tap();
+    await reader.waitFor();
+    await panel.waitFor({state:'hidden'});
+    assert.equal(await page.locator('#slide-stage').getAttribute('data-ink-mode'),'pen');
+    assert.match(await reader.innerText(), /Fresh preview cue/);
+    assert.equal(await revision(), before);
+    assert.ok(await page.locator('#save-script').isEnabled());
+    assert.doesNotMatch(await audience.content(), /Fresh preview cue/);
+  }, {hasTouch:true});
+});
+
 const scriptFile = process.env.STUDIO_BROWSER_TEST_SCRIPT;
 
 test('the locked reader reconciles external changes and saves a retained draft explicitly', {

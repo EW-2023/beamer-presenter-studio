@@ -130,6 +130,9 @@ test('direct appearance preserves the active deck, timer, panel split and draft 
     await toggle.click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
     await toggle.click();
+    await page.locator('#reader').waitFor();
+    await page.locator('#toggle-edit').click();
+    assert.equal(await editor.inputValue(), draft);
     await editor.fill(original);
     await page.reload();
     await page.locator('#slide-title:not(:empty)').waitFor();

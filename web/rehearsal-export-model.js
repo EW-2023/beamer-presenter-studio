@@ -59,7 +59,11 @@ export function snapshotRehearsal(deck, selection, settings, script, notes, read
       if (hasDraft) drafts++;
     }
     seen.add(id);
+    const step = deck.steps?.[item.page];
     const entry = { ...item,
+      ...(step?.media ? {poster:step.media.poster,mediaLabel:frame.subtitle} : {}),
+      ...(step?.frame ? {sourcePage:step.page,overlay:step.reveal+1,overlayCount:step.frame.pages.length} : {}),
+      ...(step ? {scriptKey:id,scriptFrame:deck.frames.findIndex(f=>f.id===id)+1} : {}),
       frameTitle: frame.titleMarkup ?? frame.title,
       heading: !repeated && linked ? section.title : '',
       planned: settings.timing && linked ? section.planned ?? '' : '',
@@ -71,13 +75,13 @@ export function snapshotRehearsal(deck, selection, settings, script, notes, read
       if (note || pronunciation || annotation) entry.notes = { private: note, pronunciation, annotation };
     }
     if (settings.ink) {
-      const raw = readInk({ generation: deck.generation, frameId: id, overlay: item.overlay - 1 });
+      const raw = readInk({ generation: frame.media?.file ?? deck.generation, frameId: id, overlay: entry.overlay - 1 });
       const clean = raw && validateAnnotationSnapshot({ hidden: false, objects: raw.objects, laser: null });
       if (clean?.objects.length) entry.ink = clean;
     }
     return entry;
   });
-  const first = deck.frames[0];
+  const first = (deck.base ?? deck).frames[0];
   const title = (first?.titleMarkup ?? first?.title)?.trim() || 'Presentation';
   return { title, entries, ratio: deck.size[0] / deck.size[1],
     layout: settings.layout, slideShare: settings.slideShare, timing: settings.timing === true, missing, drafts };

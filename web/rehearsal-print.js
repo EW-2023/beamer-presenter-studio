@@ -62,7 +62,7 @@ function printedPage(settings, entry, part, compact = false) {
   inline(title, entry.frameTitle || 'Frame ' + entry.frameNumber);
   const meta = element('p', 'frame-data');
   meta.append(element('span', '', 'Frame ' + entry.frameNumber));
-  meta.append(element('span', '', 'Compiled page ' + entry.page));
+  meta.append(element('span', '', entry.mediaLabel || 'Compiled page ' + (entry.sourcePage ?? entry.page)));
   if (entry.overlayCount > 1) meta.append(element('span', '', 'Overlay ' + entry.overlay + ' of ' + entry.overlayCount));
   if (settings.timing && entry.planned) meta.append(element('span', '', 'Plan ' + entry.planned));
   if (continuing) meta.append(element('span', '', 'Script continued · Part ' + part));
@@ -89,7 +89,7 @@ function printedPage(settings, entry, part, compact = false) {
 function scriptBlocks(entry, scriptPage) {
   const contents = element('div', 'reading');
   if (entry.scriptReference) {
-    const seeScript = element('p', 'script-context', 'This overlay shares the script for frame ' + entry.frameNumber + '. ');
+    const seeScript = element('p', 'script-context', 'This overlay shares the script for frame ' + (entry.scriptFrame ?? entry.frameNumber) + '. ');
     if (scriptPage) seeScript.append(internalLink(scriptPage, 'Go to the script.'));
     contents.append(seeScript);
   } else {
@@ -363,6 +363,10 @@ async function preloadSlides(entries) {
   for (let start = 0; start < entries.length; start += 4) {
     await Promise.allSettled(entries.slice(start, start + 4).map(async entry => {
       if (!(entry.bytes instanceof ArrayBuffer) || !entry.bytes.byteLength) throw new Error();
+      if (entry.jpeg) {
+        slideUrls.set(entry.page,await imageFromBlob(new Blob([entry.bytes], {type:'image/jpeg'})));
+        return;
+      }
       const vector = await imageFromBlob(new Blob([entry.bytes], { type: 'image/svg+xml' }));
       if (!printSensitiveSvg.test(decoder.decode(entry.bytes))) {
         slideUrls.set(entry.page, vector);
@@ -411,8 +415,8 @@ async function compose(settings) {
 
   const scriptPages = new Map();
   for (const [index, entry] of settings.entries.entries()) {
-    if (!entry.scriptReference) scriptPages.set(entry.frameNumber, pageId(entry));
-    composeEntry(settings, entry, scriptPages.get(entry.frameNumber));
+    if (!entry.scriptReference) scriptPages.set(entry.scriptKey ?? entry.frameNumber, pageId(entry));
+    composeEntry(settings, entry, scriptPages.get(entry.scriptKey ?? entry.frameNumber));
     if ((index + 1) % 8 === 0) {
       status.textContent = 'Composing selected slides… ' + (index + 1) + ' of ' + settings.entries.length;
       await new Promise(resolve => setTimeout(resolve, 0));

@@ -22,8 +22,8 @@ export function setupPresenter({ current, committedAnnotations, saveAudienceStat
   let approval;
 
   function slideCoordinates() {
-    const { generation, page, ratio } = current();
-    return { generation, page, ratio: Number.isFinite(ratio) && ratio >= 0.01 && ratio <= 100 ? ratio : undefined };
+    const { generation, page, ratio, media } = current();
+    return { generation, page, media, ratio: Number.isFinite(ratio) && ratio >= 0.01 && ratio <= 100 ? ratio : undefined };
   }
 
   function url() {
@@ -213,8 +213,8 @@ export function setupPresenter({ current, committedAnnotations, saveAudienceStat
     if (!session) return;
     const black = !session.state.black;
     if (latestAnnotations?.snapshot.laser) latestAnnotations.snapshot.laser = null;
-    publish({ black });
     onBlackChange?.(black);
+    publish({ ...slideCoordinates(), black });
   }
 
   function update() {
@@ -354,6 +354,7 @@ export function setupPresenter({ current, committedAnnotations, saveAudienceStat
     get live() { return Boolean(session); },
     end,
     update,
+    playback() { if (session && !session.state.black) publish(slideCoordinates()); },
     setAnnotations(snapshot) {
       const safe = validateAnnotationSnapshot(snapshot);
       if (!safe) return;

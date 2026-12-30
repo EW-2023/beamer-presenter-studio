@@ -101,6 +101,31 @@ If you minimise Audience View or switch to another tab, you can keep changing sl
 
 Public slide annotations belong to the current live presentation session. They disappear when the presentation ends or the app closes. They are separate from your deck files and from the saved preparation under **Presenter notes**. Check the external display before you present. [Illustrated walkthrough and presenter–audience comparison](Beamer%20Presenter%20Studio%20-%20User%20Guide.pdf).
 
+## Edit, colour and read a draft
+
+Choose **Edit**, then select a phrase or a complete formula including its delimiters. Open **Text colour** or **Highlight colour**. Pick a swatch or choose **More colours…**. Try #2864BA, rgb(40,100,186) or hsl(215,65%,44%). Check the preview, adjust highlight opacity if needed and choose **Apply**. To remove a highlight, select the passage again and choose **Highlight colour → Default**. Check readability against the current background. The picker remembers recent colours in this browser. Where Consolas is available, a slashed zero helps distinguish 0 from o in ordinary text. Typeset maths and the original slide keep their own fonts.
+
+Click or tap **Live script preview** or anywhere outside the source editor to read your latest draft. An outside control still works on that click. The preview also dismisses the **Public ink** toolbar without changing tools. Scrolling through the preview keeps the editor open. You can also press **Esc** to read. A menu may close first. Choose **Edit** to return or **Save** to keep your work on disk. The padlock prevents further editing until you unlock it. It still lets you save a draft.
+
+## Demonstrate a video or GIF
+
+1. Before presenting, select the slide and open **Media** in the navigator or use **Settings → Media**. Choose a local MP4, WebM or GIF up to 2 GiB. Wait for the preview. Give it a short title and select **After** the desired step under **Position**. Choose **Insert**. You can also place an item first, last, before a step or between two reveals. Both halves of a split frame share their original script.
+2. On the new item choose **Edit**, write a private explanation, then **Save**. The text belongs to this item. The studio keeps it separately from the Beamer script. Private notes also stay with the item.
+3. When you reach a video, press **Space** or click anywhere in the slide area, including the margins, to play it. Do the same to pause or resume. You can also use **Play** and **Pause**. Drag the slider to jump to a different moment or choose **Restart** to begin again. While you type, Space inserts a space in your text.
+4. For sound, choose your projector, speakers or laptop under **Windows Settings → System → Sound → Output**. Choose **Unmute** in the presenter window and adjust the volume. Audience View stays muted to prevent an echo.
+5. Pause on a detail and choose **Public ink → Pen** to draw. The toolbar closes as you draw. Choose **More colours…** to change colour. Marks stay in place as the picture moves, so hide or clear them when you finish. Choose **Navigate** to use clicks for playback again. The audience sees the picture and public marks. Your script and controls stay private.
+6. **Black Screen** hides the picture and pauses playback. Clear it and choose **Play** to continue. If you minimise Audience View, it catches up automatically when restored.
+
+Leaving a video stops it. Revisiting starts at the beginning, muted. The defaults wait for **Play** and hold the last frame. You can instead choose automatic start, looping or **Next item** at the end. If the browser blocks automatic playback, press **Play**. GIFs animate and loop as encoded. Use **Restart** or choose video for pause, seeking or closer timing between displays.
+
+### Change, move or repair an item
+
+End Presenter Mode and open **Media**. Select the existing **Item**. Rename it, choose another **Position**, adjust playback or choose a replacement file, then **Save item**. If a rebuild removes a reveal or frame, look for **Check position** and confirm the new location. **Remove…** drops the item and its script from the sequence after confirmation. Keep any explanation you need first. The imported file and original remain on disk.
+
+After saving and closing, move the whole studio folder together, including **data/media**. It contains local copies, previews, private scripts, sequence.json and, after a change, the previous version in previous.json. Keep both versions private. Back up the folder before recovering an earlier list. If a file is missing, select that item and replace the file. A file extension alone cannot guarantee playback. Try exporting a separate H.264 MP4 or VP9 WebM from your video editor. Check it in the browser on the presentation computer. The studio never converts the original.
+
+A rehearsal PDF uses a labelled still or placeholder. It cannot play sound or motion. Choose **Navigator groups** for whole entries or **Sequence steps** to count every reveal and media item. Check the private text and optional marks before sharing.
+
 ## Export a rehearsal PDF
 
 1. Open **Settings → Export Rehearsal PDF**. Choose the entire presentation, the current frame, or a custom range such as `3-5, 12, 18-21` in a deck of at least 21 frames. For the bundled sample, use `2-4`. A logical frame can have multiple compiled slide pages. Choose compiled pages when you want exact reveals by page number.

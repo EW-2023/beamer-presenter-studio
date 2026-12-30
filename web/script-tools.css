@@ -51,7 +51,19 @@
 .fmt-u-1 { text-decoration: underline; text-underline-offset: .12em; }
 .fmt-s-1 { text-decoration: line-through; }
 .fmt-u-1.fmt-s-1 { text-decoration: underline line-through; }
-.fmt-leaf[style] { font-size: calc(1em * var(--fmt-size-ratio)); }
+.fmt-leaf[style] { font-size: calc(1em * var(--fmt-size-ratio, 1)); }
+
+/* Use the local dotted/slashed numeral only in ordinary text. */
+@font-face { font-family: 'Studio zero'; src: local('Consolas'); unicode-range: U+0030; }
+dialog.colour-picker { width: min(320px, 96vw); max-height: 95dvh; padding: 16px; overflow: auto; }
+.colour-picker form, .colour-picker label { display: grid; gap: 6px; }
+.colour-picker .tones, .colour-picker .recent { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.colour-picker [data-tone] { border: 1px solid #8888; min-height: 24px; border-radius: 3px; }
+.colour-picker [aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.colour-picker [type=text] { padding: 7px; }
+.colour-line, .colour-picker footer { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+.colour-picker footer { justify-content: flex-end; }
+.ink-more { color: var(--accent); }
 .fmt-display { display: block; max-width: 100%; }
 
 #edit-panel { grid-template-rows: 39px minmax(78px, 1.45fr) minmax(75px, 1fr); }

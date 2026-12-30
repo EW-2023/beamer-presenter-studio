@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/review-tools.css">
   <link rel="stylesheet" href="/annotation-tools.css">
   <link rel="stylesheet" href="/rehearsal-export.css">
+  <link rel="stylesheet" href="/media.css">
   <title>Beamer Presenter Studio</title>
   <script type="module" src="/studio.js"></script>
 </head>
@@ -82,6 +83,7 @@
           <aside class="slide-navigator" id="slide-navigator" aria-label="Slide navigator" hidden>
             <div class="navigator-tools">
               <button type="button" id="locate-current" title="Show the current preview">Current</button>
+              <button type="button" id="open-media" title="Insert or manage videos and GIFs">Media</button>
               <button type="button" data-navigator-search title="Find a slide">Find</button>
             </div>
             <div id="navigator-list" tabindex="0" aria-label="Slide previews"></div>
@@ -246,6 +248,7 @@
   <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
     <header class="dialog-heading"><h2 id="settings-title">Settings</h2><button class="icon-button" data-close type="button" aria-label="Close settings"><svg class="icon"><use href="#i-close"/></svg></button></header>
     <div class="dialog-body settings-body">
+      <button type="button" class="button" id="settings-media">Media · Insert video or GIF</button>
       <details class="language-settings" id="language-settings">
         <summary>Language review</summary>
         <div class="settings-row"><label for="language-locale">Language</label><select id="language-locale" data-language-setting="locale"><option value="en-GB">British English</option><option value="en-US">American English</option></select></div>

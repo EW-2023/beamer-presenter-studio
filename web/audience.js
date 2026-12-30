@@ -1,3 +1,4 @@
+import { projection, publicPlayback } from './media-player.js';
 import { renderAnnotationLayer } from './annotation-layer.js';
 import { validateAnnotationSnapshot } from './annotation-model.js';
 import { audienceChannel, createPresentationVerifier, laserLifetime, uuid } from './presentation-channel.js';
@@ -15,6 +16,7 @@ function connect(channel, verify) {
   let front = document.getElementById('front');
   let back = document.getElementById('back');
   const layer = document.getElementById('audience-annotations');
+  const media = projection(layer);
   let sequence = -1;
   let applied = -1;
   let painted = -1;
@@ -54,7 +56,7 @@ function connect(channel, verify) {
     clearTimeout(laserTimer);
     const hadAnnotations = Boolean(visibleAnnotations);
     visibleAnnotations = entry;
-    if (!entry || front.hidden) {
+    if (!entry || !displayed) {
       layer.classList.add('hidden');
       if (hadAnnotations) renderAnnotationLayer(layer, null);
       return;
@@ -67,7 +69,7 @@ function connect(channel, verify) {
   }
 
   function matchesDisplayed(entry) {
-    return !front.hidden && displayed && entry && entry.version >= minimumAnnotationVersion && entry.seq === displayed.seq &&
+    return displayed && entry && entry.version >= minimumAnnotationVersion && entry.seq === displayed.seq &&
       entry.generation === displayed.generation && entry.page === displayed.page;
   }
 
@@ -86,6 +88,7 @@ function connect(channel, verify) {
   async function show(state) {
     if (ended || state.seq < sequence || (state.seq === sequence && rendering)) return;
     if (state.seq === applied) {
+      if (state.media && !state.black) media.sync();
       if (painted === applied) acknowledge();
       else confirmPaint(renderTicket);
       return;
@@ -101,10 +104,21 @@ function connect(channel, verify) {
     try {
       if (state.ended) return finish(state.seq);
       if (uuid.test(state.generation)) session.open(state.generation);
+      if (state.black || !state.media) media.clear();
       if (state.black || state.ended) {
         front.hidden = back.hidden = true;
         displayed = undefined;
         drawAnnotations();
+      } else if (state.media) {
+        const playback = publicPlayback(state.media);
+        if (!playback) throw Error('Invalid media');
+        front.hidden = back.hidden = true;
+        displayed = undefined;
+        drawAnnotations();
+        await media.show(playback,loading.signal);
+        if (ticket !== renderTicket) return;
+        displayed = state;
+        drawAnnotations(matchesDisplayed(latestAnnotations) ? latestAnnotations : undefined);
       } else {
         const src = '/slides/' + state.generation + '/' + state.page + '.svg';
         if (front.getAttribute('src') !== src || !front.naturalWidth) {
@@ -148,6 +162,7 @@ function connect(channel, verify) {
   function finish(seq = sequence) {
     if (ended) return;
     ended = true;
+    media.clear();
     renderTicket++;
     loading?.abort();
     if (paintFrame !== undefined) cancelAnimationFrame(paintFrame);

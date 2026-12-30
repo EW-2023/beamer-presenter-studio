@@ -18,6 +18,10 @@ Those tests create their own temporary apps. For tests that use `STUDIO_BROWSER_
 
 Use the same deck, browser, display size and power settings for both versions. Time a first build, a launch with prepared slides and reopening a running studio separately. For a rebuild, compare the slide bytes and frame associations before comparing times. For editing, check typing with a large notes file, returning to the original text, and a second edit made while Save is in progress. For projection, measure the time to the correct decoded slide and marks. Record the median and slowest run alongside the number of trials. A faster individual operation alone cannot establish the speed of the whole presentation.
 
+## Media and script colours
+
+Keep data/media out of public builds, including all manifests, originals and posters. Use a disposable neutral workspace for browser tests. Insert a local WebM between reveals, save a coloured explanation, replace the file and check the original frame script, PDF page numbers and metadata after a rebuild. Verify muted Audience View, seeking, blackout, public marks and restoration against Presenter View. Keep the previous manifest and all user imports. Retire only generated previews with verified hashes once both versions release them. For tests/media-browser.test.mjs, set STUDIO_BROWSER_TEST_URL to a disposable workspace with no media and STUDIO_DISPOSABLE_MEDIA_TEST_VIDEO to an absolute path to a seekable local video over three seconds long. The test writes a private cue and leaves the import in that disposable fixture. Run node --test tests/media.test.mjs for deterministic sequence, export, privacy and colour checks.
+
 ## Maintaining the user guide
 
 The README, illustrated PDF and AI setup and migration guide document the standalone edition. Review all three whenever user-facing behaviour changes, including source discovery, accepted syntax, identities, compilers, rendering, diagnostics, editing and sync, presenter controls, cache retirement, shutdown and distribution. A change without documentation impact does not require a PDF rebuild.

@@ -1,4 +1,5 @@
 import { applyFormatting, selectedFormatting, sizeLabel } from './formatting.js';
+import { chooseColour } from './colour.js';
 import { colors } from './script-syntax.js';
 
 const typography = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing',
@@ -80,6 +81,7 @@ export function setupFormatting({ editor, bar, currentFrame, change, annotate })
   }
 
   function update() {
+    if (document.querySelector('.colour-picker[open]')) { pending = 0; return; }
     pending = 0;
     const next = snapshot();
     if (!next || equal(next, dismissed) || document.querySelector('dialog[open]') ||
@@ -102,7 +104,7 @@ export function setupFormatting({ editor, bar, currentFrame, change, annotate })
       const field = button.dataset.color;
       const color = state[field];
       const title = (field === 'h' ? 'Highlight' : 'Text colour') + ' · ' +
-        (labels[color] || (color === 'mixed' ? 'Mixed' : color === 'base' ? 'Standard highlight' : 'Default'));
+        (labels[color] || (color.startsWith('x') && '#' + color.slice(1)) || (color === 'mixed' ? 'Mixed' : color === 'base' ? 'Standard highlight' : 'Default'));
       button.title = title;
       button.setAttribute('aria-label', title);
       button.dataset.swatch = colors.includes(color) ? color : color === 'base' ? 'champagne' : '';
@@ -156,6 +158,10 @@ export function setupFormatting({ editor, bar, currentFrame, change, annotate })
     palette.insertBefore(button, palette.querySelector('[data-value="0"]'));
   }
 
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.textContent = 'More colours…';
+  palette.append(more);
   bar.addEventListener('pointerdown', event => {
     // Mouse activation keeps the source selection. Buttons remain reachable by keyboard.
     if (event.target.closest('button')) event.preventDefault();
@@ -163,7 +169,17 @@ export function setupFormatting({ editor, bar, currentFrame, change, annotate })
   bar.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
-    if (button.dataset.color) chooseColor(button.dataset.color);
+    if (button === more) {
+      const field = colorField;
+      const selected = active;
+      const value = active.state[field];
+      chooseColour(field === 'h' ? 'Highlight' : 'Text colour', value.startsWith('x') ? value.slice(1) : '', colour => {
+        if (currentFrame() !== selected.frame || editor.value !== selected.value || editor.readOnly) return;
+        editor.setSelectionRange(selected.start, selected.end);
+        active = selected;
+        apply(field, 'x' + colour);
+      });
+    } else if (button.dataset.color) chooseColor(button.dataset.color);
     else if (palette.contains(button) && colorField) apply(colorField, button.dataset.value);
     else if (button.dataset.format === 'note') {
       if (equal(snapshot(), active)) annotate(active.picked.map(run => active.value.slice(run.left, run.right)).join(' '));
@@ -194,7 +210,7 @@ export function setupFormatting({ editor, bar, currentFrame, change, annotate })
   }
   document.addEventListener('pointerdown', event => {
     if (event.target === editor) dismissed = null;
-    else if (!bar.contains(event.target) && !bar.hidden) dismiss();
+    else if (!event.target.closest('.colour-picker') && !bar.contains(event.target) && !bar.hidden) dismiss();
   });
   document.addEventListener('focusin', schedule);
   document.addEventListener('selectionchange', schedule);

@@ -33,6 +33,8 @@ function styledLeaf(parent, content, style, math = false) {
   if (!fields.length) { parent.append(content); return; }
   const leaf = document.createElement('span');
   for (const field of fields) leaf.classList.add('fmt-' + field + '-' + style[field]);
+  if (/^x[a-f0-9]{6}$/.test(style.c)) leaf.style.color = '#' + style.c.slice(1);
+  if (/^x[a-f0-9]{8}$/.test(style.h)) leaf.style.backgroundColor = '#' + style.h.slice(1);
   if (style.z !== '0') leaf.style.setProperty('--fmt-size-ratio', sizes[style.z]);
   if (math && content.classList.contains('math-display')) leaf.classList.add('fmt-display');
   leaf.classList.add('fmt-leaf');

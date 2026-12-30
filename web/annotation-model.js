@@ -79,6 +79,7 @@ export function validateAnnotationObject(raw) {
 
   const { width } = raw;
   if (!dimension(width, 0.1)) return null;
+  if (type === 'highlighter' && Number.isFinite(raw.opacity) && raw.opacity >= .1 && raw.opacity <= .8) object.opacity = raw.opacity;
   if (strokeTypes.has(type)) {
     const { points } = raw;
     if (!Array.isArray(points) || points.length < 1 || points.length > ANNOTATION_LIMITS.pointsPerStroke) return null;

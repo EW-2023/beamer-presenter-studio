@@ -1,6 +1,8 @@
 import { annotationStepKey, ANNOTATION_LIMITS, createAnnotationStore, validateAnnotationObject } from './annotation-model.js';
 import { annotationPointFromClient, fitAnnotationBounds, renderAnnotationLayer } from './annotation-layer.js';
 
+import { chooseColour } from './colour.js';
+
 const colors = [
   ['Red', '#c42e39'], ['Blue', '#165eaf'], ['Green', '#11765a'], ['Yellow', '#f4c331'],
   ['Purple', '#713ab3'], ['Black', '#161a1d'], ['White', '#ffffff'],
@@ -55,6 +57,7 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
           ${colors.map(([name, color]) => `<button type="button" class="ink-swatch" data-color="${color}" aria-label="${name}"
             aria-pressed="false" title="${name}" style="--ink-swatch:${color}"></button>`).join('')}
           <label class="ink-custom"><span>Custom colour</span><input type="color" aria-label="Custom colour" value="#c42e39"></label>
+          <button type="button" class="ink-more">More colours…</button>
         </fieldset>
         <label class="ink-shapes" hidden>Shape type
           <select>${shapes.map(name => `<option value="${name.toLowerCase()}">${name}</option>`).join('')}</select>
@@ -141,8 +144,8 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
     query('.ink-size').hidden = !style || mode === 'laser';
     query('.ink-fill').hidden = !canFill;
     fill.checked = Boolean(style?.fill);
-    query('.ink-opacity').hidden = !canFill || !fill.checked;
-    opacity.value = Math.round((style?.fillOpacity ?? .2) * 100);
+    query('.ink-opacity').hidden = mode !== 'highlighter' && (!canFill || !fill.checked);
+    opacity.value = Math.round((mode === 'highlighter' ? style.opacity ?? .33 : style?.fillOpacity ?? .2) * 100);
     for (const swatch of controls.querySelectorAll('[data-color]')) {
       swatch.setAttribute('aria-pressed', String(swatch.dataset.color === style?.color));
     }
@@ -175,7 +178,7 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
     const { image, src, ratio } = current();
     const root = mount.getBoundingClientRect();
     const rect = image?.getBoundingClientRect();
-    if (!live || !rect?.width || !rect.height || !image.naturalWidth || image.getAttribute('src') !== src) {
+    if (!live || !rect?.width || !rect.height || !(image.naturalWidth || image.videoWidth) || image.getAttribute('src') !== src) {
       svg.setAttribute('hidden', '');
       selectionFrame.hidden = true;
       stage.dataset.inkMode = 'navigate';
@@ -538,9 +541,11 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
   }
 
   toggle.addEventListener('click', () => showPanel(panel.hidden));
-  document.addEventListener('pointerdown', event => {
-    if (live && !panel.hidden && !event.composedPath().includes(controls)) showPanel(false);
-  }, { capture: true, passive: true });
+  function dismissOutside(event) {
+    if (live && !panel.hidden && !pointer && !event.target.closest('.colour-picker[data-owner="ink"], .ink-text') &&
+        !panel.contains(event.target) && !toggle.contains(event.target)) showPanel(false);
+  }
+  for (const name of ['pointerdown', 'click']) document.addEventListener(name, dismissOutside, { capture: true, passive: true });
   panel.addEventListener('wheel', event => event.stopPropagation());
   panel.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -565,7 +570,10 @@ export function setupAnnotationTools({ stage, mount, current, publish }) {
     editStyle({ [type === 'text' ? 'size' : 'width']: Number(width.value) / 1000 });
   });
   fill.addEventListener('change', () => editStyle({ fill: fill.checked ? styleForTool().color : undefined }));
-  opacity.addEventListener('change', () => editStyle({ fillOpacity: Number(opacity.value) / 100 }));
+  query('.ink-more').onclick = () => chooseColour('Public Ink', styleForTool()?.color.slice(1), value => setColor('#' + value));
+  opacity.addEventListener('change', () => editStyle({
+    [(selectedObject()?.type || tool) === 'highlighter' ? 'opacity' : 'fillOpacity']: Number(opacity.value) / 100,
+  }));
   customColor.addEventListener('change', () => setColor(customColor.value));
   for (const target of [svg, handle]) {
     target.addEventListener('pointerdown', dragStart);

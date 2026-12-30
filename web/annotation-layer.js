@@ -75,9 +75,9 @@ function closeTo(x, y, towardX, towardY) {
   return pair(x + (towardX - x) * fraction, y + (towardY - y) * fraction);
 }
 
-function stroke(document, points, height, color, width, isHighlighter) {
+function stroke(document, points, height, color, width, isHighlighter, opacity) {
   const ink = { 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
-  if (isHighlighter) ink.opacity = 0.33;
+  if (isHighlighter) ink.opacity = opacity ?? 0.33;
   const [firstX, firstY] = points[0];
   if (points.length === 1 || points.every(([x, y]) => x === firstX && y === firstY)) {
     return element(document, 'circle', { ...ink, cx: firstX * slideWidth, cy: firstY * height, r: width / 2, fill: color });
@@ -155,7 +155,7 @@ function drawShape(document, object, height) {
 function drawObject(document, object, height) {
   let node;
   if (object.points) {
-    node = stroke(document, object.points, height, object.color, object.width * slideWidth, object.type === 'highlighter');
+    node = stroke(document, object.points, height, object.color, object.width * slideWidth, object.type === 'highlighter', object.opacity);
   } else if (object.type === 'text') {
     node = drawText(document, object, height);
   } else {

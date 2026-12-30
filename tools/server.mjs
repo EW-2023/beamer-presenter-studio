@@ -1,3 +1,4 @@
+import { changeMedia, library, streamMedia, removeInterruptedUploads } from './media.mjs';
 import http from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { isUtf8 } from 'node:buffer';
@@ -42,7 +43,7 @@ const publicFiles = new Map([
   ['/', join(web, 'index.html')], ['/favicon.svg', join(web, 'favicon.svg')],
   ['/audience', join(web, 'audience.html')],
   ['/rehearsal-print', join(web, 'rehearsal-print.html')],
-  ...['studio.js', 'documents.js', 'markdown.js', 'studio.css', 'presenter.js', 'presentation-channel.js',
+  ...['media-player.js', 'media-manager.js', 'media-sequence.js', 'media.css', 'colour.js', 'studio.js', 'documents.js', 'markdown.js', 'studio.css', 'presenter.js', 'presentation-channel.js',
     'audience.js', 'audience.css', 'studio-session.js', 'script-tools.css', 'script-syntax.js', 'bbm.js', 'bbm-metrics.js',
     'annotation-model.js', 'annotation-layer.js', 'annotation-tools.js', 'annotation-tools.css',
     'rehearsal-export.js', 'rehearsal-export-model.js', 'rehearsal-export.css', 'rehearsal-print.js', 'rehearsal-print.css',
@@ -89,7 +90,7 @@ function parseNotes(raw) {
     if (questions.length > 500 || new Set(questions.map(item => item?.id)).size !== questions.length ||
         questions.some(item => !item || !validUid(item.id) || !validText(item.question) || !validText(item.answer))) throw Error();
     for (const [id, frame] of Object.entries(doc.frames)) {
-      if ((!frameIdPattern.test(id) && !/^u[a-f0-9]{24}(?:-\d+)?$/.test(id)) || !frame ||
+      if ((!/^m-[a-f0-9-]{36}$/.test(id) && !frameIdPattern.test(id) && !/^u[a-f0-9]{24}(?:-\d+)?$/.test(id)) || !frame ||
           !['annotation', 'private', 'pronunciation'].every(key => validText(frame[key]))) throw Error();
     }
     return doc;
@@ -280,7 +281,7 @@ function baseHeaders(res) {
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-    "connect-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
+    "connect-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; font-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
 }
 
 function authorized(req, origin) {
@@ -298,6 +299,7 @@ let shuttingDown = false;
 let retirement;
 let cacheReady = false;
 await reserveCache(assets);
+await removeInterruptedUploads().catch(()=>{});
 const initial = await startWatcher(() => scheduleRetirement());
 await removeInterruptedBuilds(assets, initial.generation);
 await syncScript();
@@ -361,11 +363,15 @@ async function handle(req, res) {
     if (shuttingDown) throw failure(503, 'The studio is shutting down.');
     if (route === '/audience') {
       res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; " +
-        "connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
+        "connect-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
     }
     if (route === '/rehearsal-print') {
       res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' blob: data:; font-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
+    }
+    if (req.method === 'GET' && route.startsWith('/media/')) {
+      await streamMedia(req,res,route.slice(7));
+      return;
     }
     if (route.startsWith('/api/')) {
       if (sessions.open(route, req, res, generation => generations.has(generation))) return;
@@ -376,6 +382,15 @@ async function handle(req, res) {
       const deck = currentDeck();
       generations.set(deck.generation, deck.count);
       if (req.method === 'POST' && !authorized(req, origin)) throw failure(403, 'Reload the studio before trying again.');
+      if (route === '/api/media') {
+        if (req.method === 'GET') return json(res,200,await library());
+        let action;
+        if (req.headers['x-poster-size']) {
+          try { action = JSON.parse(decodeURIComponent(req.headers['x-media-action'])); }
+          catch { throw failure(400,'Invalid media details.'); }
+        } else action = await bodyJson(req);
+        return json(res,200,await changeMedia(req,action));
+      }
       const presentation = presentations.id(route);
       if (presentation) {
         if (req.headers['sec-fetch-site'] !== 'same-origin') throw failure(403, 'Audience View is local to this studio.');

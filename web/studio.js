@@ -1,3 +1,6 @@
+import { composeDeck } from './media-sequence.js';
+import { setupMedia } from './media-manager.js';
+import { createPlayer } from './media-player.js';
 import { ScriptDocument, PreparationDocument, remapSelection } from './documents.js';
 import { connectStudioSession } from './studio-session.js';
 import { setupNavigatorVisibility, setupSlideNavigator } from './slide-navigator.js';
@@ -60,7 +63,32 @@ const session = connectStudioSession('presenter', () => {
   }
 });
 
-const script = new ScriptDocument('script', request, renderFileStatus);
+let library = {items:[],version:''};
+const player = createPlayer($('slide-mount'), () => presenter?.playback(), () => step(1), () => annotationTools?.layout());
+function attachScripts(data) {
+  for (const {id,title,body} of library.items) data.frames[id] = {title,body,planned:''};
+  return data;
+}
+// Keep media passages out of the authored Markdown, including Save and exit.
+async function scriptRequest(path, payload) {
+  if (!payload) return attachScripts(await request(path));
+  const changes = {};
+  for (const id of Object.keys(payload.changes)) {
+    if (!library.items.some(item => item.id === id)) continue;
+    changes[id] = payload.changes[id];
+    delete payload.changes[id];
+    delete payload.bases[id];
+    delete payload.restored[id];
+  }
+  if (Object.keys(changes).length) {
+    try { library = await request('/api/media',{version:library.version,changes}); }
+    catch (error) { throw new Error(error.message); }
+  }
+  const saved = Object.keys(payload.changes).length ? await request(path,payload) :
+    {frames:{...script.frames},revision:script.revision,reference:script.reference};
+  return attachScripts(saved);
+}
+const script = new ScriptDocument('script', scriptRequest, renderFileStatus);
 const prep = new PreparationDocument('notes', request, renderPrepStatus);
 const currentFrame = () => deck.frames[active];
 const id = () => currentFrame().id;
@@ -231,12 +259,27 @@ on('timer-reset', 'click', () => {
   renderClock();
 });
 
-function slideUrl(page) { return '/slides/' + deck.generation + '/' + page + '.svg'; }
+function slideUrl(page) {
+  const step = deck.steps?.[page];
+  return step?.media ? '/media/'+step.media.poster : '/slides/'+deck.generation+'/'+(step?.page ?? page)+'.svg';
+}
+function inkIdentity() {
+  const frame = currentFrame();
+  return {generation:frame.media?.file ?? deck.generation, frameId:id(), overlay:overlay+(frame.offset ?? 0)};
+}
+function currentRatio() { return currentFrame().media?.ratio ?? deck.size[0]/deck.size[1]; }
 function updateStage() {
   const frame = currentFrame();
   const page = frame.pages[overlay];
+  player.show(frame.media);
+  if (frame.media) {
+    renderTicket++;
+    image.hidden = true;
+    show('stage-cover',false);
+    return;
+  }
   const src = slideUrl(page);
-  if (image.getAttribute('src') === src && image.naturalWidth) { renderTicket++; return; }
+  if (image.getAttribute('src') === src && image.naturalWidth) { image.hidden = false; renderTicket++; return; }
   const ticket = ++renderTicket;
   const next = image.id === 'slide-a' ? $('slide-b') : $('slide-a');
   next.src = src;
@@ -289,7 +332,9 @@ function renderNavigation(frameChanged = true) {
   const position = countLabel(active + 1) + ' / ' + countLabel(total);
   text('frame-position', position);
   text('full-position', position + (frame.pages.length > 1 ? ' · ' + (overlay + 1) + '/' + frame.pages.length : ''));
-  text('reveal-position', 'Reveal ' + (overlay + 1) + ' of ' + frame.pages.length + ' · PDF page ' + frame.pages[overlay] + ' of ' + deck.count);
+  const original = deck.steps?.[frame.pages[overlay]];
+  text('reveal-position',frame.media ? frame.subtitle : 'Reveal ' + (overlay + (frame.offset ?? 0) + 1) + ' of ' +
+    (original?.frame.pages.length ?? frame.pages.length) + ' · PDF page ' + (original?.page ?? frame.pages[overlay]) + ' of ' + (deck.base ?? deck).count);
   const progress = ((active + 1) / total) * 100;
   $('progress-fill').style.width = progress + '%';
   $('progress-track').setAttribute('aria-valuenow', Math.round(progress));
@@ -312,7 +357,8 @@ function renderSlideTitle(frame) {
   inline(group, frame.group ?? 'Presentation');
   const title = $('slide-title');
   title.replaceChildren();
-  inline(title, frameTitle(frame));
+  if (frame.media) title.textContent = frame.title;
+  else inline(title, frameTitle(frame));
   title.title = title.textContent;
   const subtitle = $('slide-subtitle');
   subtitle.replaceChildren();
@@ -353,6 +399,22 @@ for (const [name, direction] of [['previous', -1], ['next', 1]]) {
 }
 on('full-prev', 'click', () => step(-1));
 on('full-next', 'click', () => step(1));
+
+// Include the margins around a fitted video. Controls and ink own their clicks.
+stage.addEventListener('click', event => {
+  if (!player.videoActive || !annotationTools.navigating() || event.defaultPrevented) return;
+  if (event.target === stage || event.target === $('slide-mount') || event.target === player.visual) player.toggle();
+});
+
+// After mouse navigation, Space should play the clip instead of repeating
+// the last navigation click. Keep keyboard focus on controls reached by Tab.
+stage.tabIndex = -1;
+document.addEventListener('click', event => {
+  if (event.detail && player.videoActive && !document.querySelector('dialog[open]') &&
+      event.target.closest('.transport button, .navigator-slide, .fullscreen-edge, .fullscreen-controls button, #audience-window')) {
+    stage.focus({ preventScroll: true });
+  }
+});
 
 for (const [buttonId, direction] of [['edge-prev', -1], ['edge-next', 1]]) {
   let press;
@@ -399,7 +461,6 @@ async function fullscreen() {
   returnMode = mode;
   setMode('slides');
   revealControls();
-  stage.tabIndex = -1;
   stage.focus();
   if (stage.requestFullscreen) await stage.requestFullscreen().catch(() => {});
 }
@@ -487,7 +548,7 @@ function renderScript(frameChanged = false) {
   text('planned-time', frame?.planned ? 'Plan ' + frame.planned : '');
   if (frame) {
     renderMarkdown($('script-content'), script.text(id()));
-    if (!script.text(id()).trim()) $('script-content').append(node('p', 'muted', 'This frame has an empty script.'));
+    if (!script.text(id()).trim()) $('script-content').append(node('p', 'muted', currentFrame().media ? 'Choose Edit to add a private explanation.' : 'This frame has an empty script.'));
   } else {
     $('script-content').replaceChildren(node('p', 'muted', script.revision
       ? 'No script is associated with this slide. See Slide build for the mapping details.'
@@ -536,6 +597,31 @@ on('reader', 'click', event => {
   toggleEdit(true, true);
 });
 let composingScript = false;
+// The live preview shares the editor grid but is a reading surface. Include
+// only the source input and its own tools, even when a tool floats elsewhere.
+function editingTarget(target) {
+  return target.closest('.script-input, .editor-tools, #format-bar, .spelling-menu, #replace-dialog, .colour-picker[data-owner="script"]');
+}
+let outsidePress;
+document.addEventListener('pointerdown', event => {
+  outsidePress = null;
+  if (!edit || !event.isPrimary || event.button !== 0 || editingTarget(event.target)) return;
+  outsidePress = { x: event.clientX, y: event.clientY };
+}, true);
+document.addEventListener('pointercancel', () => { outsidePress = null; }, true);
+document.addEventListener('click', event => {
+  const press = outsidePress;
+  outsidePress = null;
+  // Wait for a completed click. Don't interrupt selection, dragging or an IME.
+  // Read has its own toggle handler and must not toggle twice.
+  if (!press || !event.detail || !edit || composingScript || editingTarget(event.target) ||
+      event.target.closest('#toggle-edit') || Math.hypot(event.clientX-press.x, event.clientY-press.y) > 8) return;
+  const preview = event.target.closest('.editor-preview') && $('editor-preview-scroll');
+  const span = preview && preview.scrollHeight - preview.clientHeight;
+  const position = span > 0 ? preview.scrollTop / span : 0;
+  toggleEdit(false);
+  if (preview) reader.scrollTop = position * (reader.scrollHeight - reader.clientHeight);
+}, true);
 on('script-editor', 'compositionstart', () => { composingScript = true; });
 on('script-editor', 'compositionend', () => { composingScript = false; });
 on('script-editor', 'blur', () => { composingScript = false; });
@@ -607,6 +693,7 @@ document.querySelectorAll('[data-close]').forEach(button =>
 function switchDialog(from, to) { $(from).close(); modal(to); }
 
 function finishExit() {
+  player.show(null);
   if (exited) return;
   exited = true;
   session.close();
@@ -677,7 +764,7 @@ function search() {
     const frameQuery = /^(?:frame\s+)?(\d+)$/.exec(query);
     const pageQuery = /^(?:slide|page)\s+(\d+)$/.exec(query);
     const from = frameQuery ? (Number(frameQuery[1]) === i + 1 && ['Frame', i + 1]) :
-      pageQuery ? (frame.pages.includes(Number(pageQuery[1])) && ['PDF page', Number(pageQuery[1])]) :
+      pageQuery ? (frame.pages.some(n => (deck.steps ? deck.steps[n].page : n) === Number(pageQuery[1])) && ['PDF page', Number(pageQuery[1])]) :
       query && fields.find(([, body]) => body.toLocaleLowerCase().includes(query));
     return !query || from ? [{ frame, i, from }] : [];
   });
@@ -690,12 +777,13 @@ function search() {
     button.dataset.frameId = frame.id;
     button.setAttribute('aria-current', String(i === active));
     const title = node('span', 'result-title');
-    inline(title, frameTitle(frame));
+    if (frame.media) title.textContent = frame.title;
+    else inline(title, frameTitle(frame));
     button.append(node('span', 'result-no', countLabel(i + 1)), title);
     if (from) button.append(node('span', 'result-source', from[0]));
     button.addEventListener('click', () => {
       $('search-dialog').close();
-      go(i, from?.[0] === 'PDF page' ? frame.pages.indexOf(from[1]) : 0);
+      go(i, from?.[0] === 'PDF page' ? frame.pages.findIndex(n => (deck.steps ? deck.steps[n].page : n) === from[1]) : 0);
     });
     return button;
   });
@@ -1097,10 +1185,15 @@ on('rebuild', 'click', async () => {
   renderBuild();
 });
 
-function assignDeck(fresh) {
-  const stable = deck && id();
+function assignDeck(base, target) {
+  const fresh = composeDeck(base,library.items);
+  const stable = target ?? (deck && id());
+  const reveal = target ? 0 : overlay + (deck && currentFrame().offset || 0);
   if (deck) rememberPosition();
-  const restored = fresh.frames.findIndex(frame => frame.id === stable);
+  let restored = fresh.frames.findIndex(frame => frame.id === stable && (frame.offset ?? 0) <= reveal &&
+    (frame.offset ?? 0) + frame.pages.length > reveal);
+  if (restored < 0) restored = fresh.frames.findLastIndex(frame => frame.id === stable);
+  if (target && deck && target !== id()) settle();
   if (stable && restored < 0) {
     settle();
     if ($('replace-dialog').open) $('replace-dialog').close();
@@ -1109,7 +1202,7 @@ function assignDeck(fresh) {
   framePositions = new Map(deck.frames.map((frame, index) => [frame.id, index]));
   session.open(deck.generation);
   active = restored < 0 ? Math.min(active, deck.frames.length - 1) : restored;
-  overlay = restored < 0 ? 0 : Math.min(overlay, currentFrame().pages.length - 1);
+  overlay = restored < 0 ? 0 : Math.max(0, Math.min(reveal - (currentFrame().offset ?? 0), currentFrame().pages.length - 1));
   if (edit && !script.frame(id())) toggleEdit(false);
   root.style.setProperty('--deck-ratio', deck.size[0] / deck.size[1]);
   renderNavigation();
@@ -1184,7 +1277,7 @@ async function pollLatest(resolveSaveConflict) {
 
 function editable(target) { return target.closest('input, textarea, select, [contenteditable], [role=separator], #format-bar, .editor-preview, .spelling-menu'); }
 document.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.isComposing) return;
+  if (event.defaultPrevented || event.isComposing || event.target.closest?.('.media-controls')) return;
   const lower = event.key.toLowerCase();
   const command = event.ctrlKey || event.metaKey;
   const opened = [...document.querySelectorAll('dialog[open]')];
@@ -1217,7 +1310,11 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (editable(event.target) || getSelection()?.toString()) return;
-  if (lower === 'b' && presenter.live && mode !== 'slides') {
+  if (event.key === ' ' && !event.shiftKey && player.videoActive &&
+      !event.target.closest('button, a, summary, [role="button"]')) {
+    event.preventDefault();
+    if (!event.repeat) player.toggle();
+  } else if (lower === 'b' && presenter.live && mode !== 'slides') {
     event.preventDefault();
     if (!event.repeat) presenter.toggleBlack();
   } else if (lower === 'f') {
@@ -1311,6 +1408,8 @@ async function start() {
   try {
     session.open();
     const initial = await request('/api/start');
+    try { library = await request('/api/media'); }
+    catch (error) { alert(error.message + ' Slides remain available.'); }
     if (!initial.reviewTools) throw new Error('Restart the studio service to open this version.');
     prefKey = legacyPrefKey + '.' + initial.instance;
     preferences = readPreferences();
@@ -1341,27 +1440,30 @@ async function start() {
       change: applyEditorFormatting, annotate: annotateSelection });
     annotationTools = setupAnnotationTools({
       stage, mount: $('slide-mount'),
-      current: () => deck ? { generation: deck.generation, frameId: id(), overlay, image,
-        src: slideUrl(currentFrame().pages[overlay]), ratio: deck.size[0] / deck.size[1] } : {},
+      current: () => deck ? { ...inkIdentity(), image: player.visual ?? image,
+        src: player.visual ? '/media/'+currentFrame().media.file : slideUrl(currentFrame().pages[overlay]), ratio:currentRatio() } : {},
       publish: snapshot => presenter.setAnnotations(snapshot),
     });
     bindSlideWheel(stage, () => preferences.slideWheel && Boolean(deck) &&
       annotationTools.navigating() && !document.querySelector('dialog[open]'), step);
     presenter = setupPresenter({
-      current: () => ({ generation: deck.generation, page: currentFrame().pages[overlay],
-        ratio: deck.size[0] / deck.size[1] }),
-      committedAnnotations: () => annotationTools.snapshot({ generation: deck.generation, frameId: id(), overlay }),
+      current: () => {
+        const page = currentFrame().pages[overlay];
+        return {generation:deck.generation,page:currentFrame().media ? deck.base.count + page : deck.steps?.[page]?.page ?? page,
+          ratio:currentRatio(),media:player.snapshot()};
+      },
+      committedAnnotations: () => annotationTools.snapshot(inkIdentity()),
       saveAudienceState: (id, snapshot) => request('/api/presentation/' + id,
         { ...snapshot, owner: session.id }, AbortSignal.timeout(2500)),
       modal,
       onStart: () => annotationTools.start(),
-      onBlackChange: black => annotationTools.black(black),
-      onEnd: () => { annotationTools.end(); void poll(); },
+      onBlackChange: black => { player.blackout(black); annotationTools.black(black); },
+      onEnd: () => { player.pause(); player.blackout(false); annotationTools.end(); void poll(); },
       applyDeck: async (revision, approved) => {
         const incoming = await request('/api/deck');
         if (incoming.generation !== revision) throw new Error('The rebuild changed while you were reviewing it. Reopen the review to confirm the latest revision.');
         if (approved() && incoming.generation !== deck.generation) {
-          await annotationTools.carryCompatible(deck, incoming, approved);
+          await annotationTools.carryCompatible(deck.base ?? deck, incoming, approved);
           if (approved()) assignDeck(incoming);
         }
       },
@@ -1391,7 +1493,24 @@ async function start() {
     });
     key = initial.key;
     build = initial.build;
-    if (initial.script) script.accept(initial.script, false);
+    if (initial.script) script.accept(attachScripts(initial.script), false);
+    else attachScripts(script);
+    setupMedia({
+      key: () => key,
+      state: () => ({deck,page:currentFrame().pages[overlay],...library,live:presenter.live,
+        pause:player.pause,hasDraft:id=>Object.hasOwn(script.drafts,id)}),
+      changed(result,target,removing) {
+        library = result;
+        if (removing) {
+          delete script.frames[target];
+          script.histories.delete(target);
+          caret.delete(target);
+          scroll.delete(target);
+        }
+        attachScripts(script);
+        assignDeck(deck.base ?? deck,removing ? undefined : target);
+      },
+    });
     script.sync = initial.scriptStatus.error ?? '';
     assignDeck(initial.deck);
     presenter.ready();

@@ -22,9 +22,9 @@
   --warning-bg: #f5ecdc;
   --annotation: #e9eeea;
   --highlight: #f2dda0;
-  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-prose: "Source Serif 4", "Sitka Text", Georgia, serif;
-  --font-code: "Cascadia Mono", Consolas, monospace;
+  --font-ui: 'Studio zero', "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-prose: 'Studio zero', "Source Serif 4", "Sitka Text", Georgia, serif;
+  --font-code: 'Studio zero', "Cascadia Mono", Consolas, monospace;
   --reading-size: 20px;
   --reading-line: 1.62;
   --reading-paragraph: 15px;

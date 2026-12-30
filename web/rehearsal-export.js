@@ -45,7 +45,19 @@ async function collectSlides(document, generation, sessionId, signal, progress) 
     let size = 0;
     for (const [index, entry] of document.entries.entries()) {
       progress(index + 1, document.entries.length);
-      const response = await fetch(`/slides/${generation}/${entry.page}.svg`, { signal });
+      if (entry.poster) {
+        const poster = await fetch('/media/'+entry.poster,{signal});
+        if (poster.ok) {
+          entry.bytes = await poster.arrayBuffer();
+          entry.jpeg = true;
+        } else {
+          entry.bytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#eee"/><text x="230" y="180" font-size="20">Preview unavailable</text></svg>').buffer;
+        }
+        size += entry.bytes.byteLength;
+        if (size > exportByteLimit) throw Error('Choose a smaller export range.');
+        continue;
+      }
+      const response = await fetch(`/slides/${generation}/${entry.sourcePage ?? entry.page}.svg`, { signal });
       if (!response.ok || !response.headers.get('content-type')?.startsWith('image/svg+xml')) {
         throw new Error('Compiled page ' + entry.page + ' could not be read. Check Slide build and try again.');
       }
@@ -79,11 +91,13 @@ export function setupRehearsalExport({ dialog, state }) {
     const { deck, active, reveal, script, live } = state();
     dialog.querySelector('#rehearsal-custom-row').hidden = choices.range !== 'custom';
     field('custom').disabled = choices.range !== 'custom';
+    field('unit').options[0].text = deck?.steps ? 'Navigator groups' : 'Logical frames';
+    field('unit').options[1].text = deck?.steps ? 'Sequence steps' : 'Compiled pages';
     field('overlay').disabled = choices.unit === 'pages';
     field('slideShare').disabled = choices.layout === 'stacked';
     field('ink').disabled = !live;
     if (!live) field('ink').checked = false;
-    field('range').options[1].text = choices.unit === 'frames' ? 'Current logical frame' : 'Current compiled page';
+    field('range').options[1].text = deck?.steps ? 'Current selection' : choices.unit === 'frames' ? 'Current logical frame' : 'Current compiled page';
     dialog.querySelector('#rehearsal-export-layout-sample').dataset.layout = choices.layout;
     dialog.querySelector('#rehearsal-export-layout-sample').style.setProperty('--sample-slide-share', choices.slideShare + '%');
     try {
@@ -92,7 +106,7 @@ export function setupRehearsalExport({ dialog, state }) {
       const numbers = new Set(items.map(item => item.frameNumber));
       const drafts = [...numbers].filter(number => Object.hasOwn(script.drafts, deck.frames[number - 1].id)).length;
       const frames = numbers.size;
-      selectionSummary.textContent = `${deck.frames.length} logical frames · ${deck.count} compiled pages available. ` +
+      selectionSummary.textContent = `${deck.frames.length} ${deck.steps ? 'groups' : 'logical frames'} · ${deck.count} ${deck.steps ? 'steps' : 'compiled pages'} available. ` +
         `Selected ${frames} ${frames === 1 ? 'frame' : 'frames'}, ${items.length} ${items.length === 1 ? 'slide' : 'slides'}.` +
         (duplicates ? ' Repeated selections are included once.' : '') +
         (drafts ? ` ${drafts} selected ${drafts === 1 ? 'frame has' : 'frames have'} unsaved edits.` : '');
@@ -101,7 +115,7 @@ export function setupRehearsalExport({ dialog, state }) {
       field('custom').removeAttribute('aria-invalid');
       return { choices: settings(), items, duplicates };
     } catch (error) {
-      selectionSummary.textContent = deck ? `${deck.frames.length} logical frames · ${deck.count} compiled pages available.` : '';
+      selectionSummary.textContent = deck ? `${deck.frames.length} ${deck.steps ? 'groups' : 'logical frames'} · ${deck.count} ${deck.steps ? 'steps' : 'compiled pages'} available.` : '';
       status.textContent = error.message;
       field('custom').setAttribute('aria-invalid', 'true');
       submit.disabled = true;

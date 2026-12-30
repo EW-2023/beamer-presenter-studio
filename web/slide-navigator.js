@@ -66,7 +66,7 @@ export function setupSlideNavigator({ panel, list, search, locate, inline, go, u
   function build(deck) {
     const focusedPage = list.contains(document.activeElement) ? document.activeElement.dataset.page : null;
     const position = list.scrollTop;
-    generation = deck.generation;
+    generation = deck;
     entries.clear();
     const contents = document.createDocumentFragment();
     let group;
@@ -98,7 +98,8 @@ export function setupSlideNavigator({ panel, list, search, locate, inline, go, u
         img.loading = 'lazy';
         img.decoding = 'async';
         const title = element('span', 'navigator-title');
-        inline(title, frame.titleMarkup ?? frame.title);
+        if (frame.media) title.textContent = frame.subtitle + ' · ' + frame.title;
+        else inline(title, frame.titleMarkup ?? frame.title);
         const label = 'Frame ' + (index + 1) + (frame.pages.length > 1 ? ', reveal ' + (reveal + 1) + ' of ' + frame.pages.length : '');
         const readable = title.querySelector('.katex-html') ? accessibleTitle(title) : title.textContent;
         button.setAttribute('aria-label', label + '. ' + readable);
@@ -148,7 +149,7 @@ export function setupSlideNavigator({ panel, list, search, locate, inline, go, u
   });
 
   return function update(deck, page) {
-    const changed = generation !== deck.generation;
+    const changed = generation !== deck;
     if (changed) build(deck);
     const next = entries.get(page);
     if (next === current) return;

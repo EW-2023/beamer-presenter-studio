@@ -98,7 +98,8 @@ function directive(source, start) {
   if (!match) return null;
   const entries = match[1].trim().split(' ').map(part => part.split('='));
   const style = Object.fromEntries(entries);
-  if (Object.keys(style).length !== entries.length || entries.some(([key, value]) => !accepted[key]?.includes(value))) return null;
+  if (Object.keys(style).length !== entries.length || entries.some(([key, value]) => !accepted[key]?.includes(value) &&
+    !(key === 'c' && /^x[a-f0-9]{6}$/.test(value)) && !(key === 'h' && /^x[a-f0-9]{8}$/.test(value)))) return null;
   return { style, from: start + match[0].length };
 }
 

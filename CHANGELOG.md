@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Insert, reorder and replace local videos and GIFs between Beamer reveals. Keep media scripts private and show labelled stills in rehearsal PDFs.
+- Press Space or click the slide area to play or pause a video. Drawing tools and fullscreen navigation keep their usual controls.
+- Synchronise video controls, public ink and blackout with muted Audience View. Recover the current playback position after inactivity.
+- Return to reading on outside clicks, expand script and ink colours and distinguish zero in ordinary Windows text.
+- Add media and interaction regressions, illustrated instructions and guidance for moving presentations safely.
+
 - Speed up Windows startup, reuse unchanged slide files and reduce repeated work during editing and background checks.
 - Keep the script toolbar within narrow panels and preserve keyboard focus when reviewing external note changes.
 - Expand regression tests and update maintenance and AI troubleshooting guidance.

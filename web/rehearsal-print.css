@@ -27,7 +27,7 @@ body { margin: 0; }
   padding: .85rem max(1rem, calc((100vw - 1120px) / 2));
   border-bottom: 1px solid var(--rule);
   background: #fff;
-  font: 14px/1.45 system-ui, sans-serif;
+  font: 14px/1.45 'Studio zero', system-ui, sans-serif;
 }
 .preview-controls h1 { font-size: 1rem; margin: 0 0 .25rem; }
 .preview-controls p { margin: .2rem 0 0; }
@@ -38,7 +38,7 @@ body { margin: 0; }
   border-radius: 5px;
   background: #26465f;
   color: white;
-  font: 600 14px system-ui, sans-serif;
+  font: 600 14px 'Studio zero', system-ui, sans-serif;
   cursor: pointer;
 }
 .preview-controls button:disabled { opacity: .5; cursor: default; }
@@ -52,7 +52,7 @@ body { margin: 0; }
   height: 209.8mm;
   padding: 10mm 12mm 8mm;
   background: #fff;
-  font: 11pt/1.43 Georgia, "Times New Roman", serif;
+  font: 11pt/1.43 'Studio zero', Georgia, "Times New Roman", serif;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
@@ -64,7 +64,7 @@ body { margin: 0; }
 .paper-head,
 .paper-foot {
   flex: none;
-  font-family: system-ui, sans-serif;
+  font-family: 'Studio zero', system-ui, sans-serif;
 }
 .paper-head {
   padding-bottom: 3.3mm;
@@ -183,11 +183,11 @@ a { color: #254c6a; text-underline-offset: .14em; }
 .reading a { overflow-wrap: anywhere; }
 .reading .script-context {
   color: var(--muted-ink);
-  font: 9.5pt/1.45 system-ui, sans-serif;
+  font: 9.5pt/1.45 'Studio zero', system-ui, sans-serif;
 }
 .reading .section-heading {
   color: var(--muted-ink);
-  font: 650 9.5pt/1.4 system-ui, sans-serif;
+  font: 650 9.5pt/1.4 'Studio zero', system-ui, sans-serif;
 }
 .math-error { color: #8a372b; }
 .katex { overflow-wrap: normal; }

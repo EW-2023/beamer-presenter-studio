@@ -90,6 +90,7 @@ test('Escape returns to the script reader without saving and yields to contextua
     const slide = await page.locator('.stage-image:not([hidden])').getAttribute('src');
     await page.locator('#timer-toggle').click();
     await page.locator('#open-presenter').click();
+    assert.equal(await editor.isVisible(), false, 'Independent controls exit editing');
     const opened = page.context().waitForEvent('page');
     await page.locator('#audience-window').click();
     const audience = await opened;
@@ -101,10 +102,11 @@ test('Escape returns to the script reader without saving and yields to contextua
     await page.mouse.click(surface.x + surface.width * .45, surface.y + surface.height * .72);
     const annotation = page.getByLabel('Public annotation text');
     await annotation.fill('Cancel this mark');
-    assert.equal(await edit.getAttribute('aria-pressed'), 'true', 'The script must be in edit mode before cancelling the mark');
+    assert.equal(await edit.getAttribute('aria-pressed'), 'false');
     await annotation.press('Escape');
     await annotation.waitFor({ state: 'detached' });
-    assert.equal(await edit.getAttribute('aria-pressed'), 'true', 'Cancelling public text must leave the script editor open');
+    assert.equal(await edit.getAttribute('aria-pressed'), 'false', 'Cancelling public text must leave the reader open');
+    await edit.click();
     assert.equal(await editor.inputValue(), draft);
     assert.equal(await audience.getByText('Cancel this mark').count(), 0);
     await editor.press('Escape');
@@ -158,8 +160,12 @@ test('external Markdown edits preserve the cursor and protect drafts until manua
     const other = compatible.replace(secondBody, 'Another external edit. ' + secondBody);
     await atomicSave(other);
     await page.locator('#next-frame').click();
+    await page.locator('#reader').waitFor();
+    await page.locator('#toggle-edit').click();
     await page.waitForFunction(() => document.querySelector('#script-editor').value.startsWith('Another external edit. '));
     await page.locator('#previous-frame').click();
+    await page.locator('#reader').waitFor();
+    await page.locator('#toggle-edit').click();
     assert.equal(await editor.inputValue(), draft);
     assert.equal(await page.locator('#review-script').isVisible(), false);
     assert.equal(await readFile(scriptFile, 'utf8'), other);
@@ -315,8 +321,12 @@ test('navigator, BBM rendering, draft review and Audience View in a browser', { 
     await page.locator('#open-language').click();
     await page.locator('#language-current').click();
     await page.getByRole('button', { name: 'Accept “The”', exact: true }).first().click();
-    assert.equal(await page.locator('#script-editor').inputValue(), sample.replace('Teh', 'The'));
+    assert.equal(await page.locator('#reader').isVisible(), true);
+    assert.match(await page.locator('#script-content').textContent(), /^The function/);
     await page.locator('[data-language-history="undo"]').click();
+    assert.match(await page.locator('#script-content').textContent(), /^Teh function/);
+    await page.keyboard.press('Escape');
+    await page.locator('#toggle-edit').click();
     assert.equal(await page.locator('#script-editor').inputValue(), sample);
     assert.equal(await page.locator('#save-script').isEnabled(), true);
 

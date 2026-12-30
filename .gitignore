@@ -30,3 +30,6 @@
 /test-results/
 /.codex/
 /Thumbs.db
+
+# Imported files, generated previews and private media scripts
+/data/media/

@@ -28,7 +28,7 @@
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.26}
 \renewcommand{\contentsname}{Find your place}
-\setlength{\cftbeforesecskip}{1pt}
+\setlength{\cftbeforesecskip}{0pt}
 \titleformat{\section}{\color{ink}\normalfont\fontsize{31}{35}\selectfont}{}{0pt}{}
 \titlespacing*{\section}{0pt}{6pt}{10pt}
 \titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{}{0pt}{}
@@ -584,7 +584,7 @@ The previous valid deck stays available. Choose \ui{Settings} then \ui{Slide bui
 \item Check the draft and its unsaved status. Use \ui{Save} or \key{Ctrl+S} to write it to \key{source/script.md}. Open a different frame and return to check the saved text. See \hyperref[sync]{Save and rebuild safely} for overlapping external edits.
 \end{enumerate}
 \begin{guidebox}{paper}{lake}
-\ui{Lock the script before presenting.} Choose the padlock beside \ui{Edit}. The reader shows your draft, and \ui{Save} still works. External changes follow the usual sync and review steps. Choose the closed padlock to unlock, then \ui{Edit} to resume. Press \key{Esc} to read the draft while keeping the panel unlocked. An open suggestion menu or dialog closes first.
+\ui{Lock the script before presenting.} Choose the padlock beside \ui{Edit}. The reader shows your draft, and \ui{Save} still works. External changes follow the usual sync and review steps. Choose the closed padlock to unlock, then \ui{Edit} to resume. Click outside the editor or press \key{Esc} to read the draft without saving. An open suggestion menu or dialog closes first.
 \end{guidebox}
 
 \guidepage{EDIT AND REHEARSE}{Review language locally}{language}
@@ -974,4 +974,68 @@ Finish & \ui{End and blank}, disconnect the projector, save and use \ui{Exit App
 \hyperref[present]{Second-screen setup}
 
 For optional AI help, open \promptfile{} beside \key{README.md}. See \hyperref[ai-copy]{how to copy a prompt} and \hyperref[ai-prompts]{which number to choose}.
+\guidepage{EDIT AND REHEARSE}{Colour a speaking cue}{colours}
+\begin{minipage}[t]{.46\linewidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/colours.png}
+\captext{The colour chooser opens over the private workspace. The values beneath the swatches show the current colour.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\vspace{0pt}\raggedright
+\ui{Try it in a draft}
+\begin{enumerate}
+\item Unlock the padlock if necessary. Choose \ui{Edit}. Select the cue \emph{Pause for questions}. For a formula, include both math delimiters.
+\item Choose \ui{Text colour} or \ui{Highlight colour}. Choose a quick swatch or open \ui{More colours…}.
+\item Pick a shade, use the visual picker or enter \key{\#2864BA}. You can also try \key{rgb(40,100,186)} or \key{hsl(215,65\%,44\%)}. For a highlight, adjust opacity until the text is easy to read.
+\item Choose \ui{Apply}. Click the live preview or elsewhere outside the editor to read your draft. Reopen \ui{Edit} to adjust it. To remove a highlight, select the text and choose \ui{Highlight colour} then \ui{Default}.
+\end{enumerate}
+\end{minipage}
+\subsection{Check your reading conditions}
+Try the cue on both light and dark backgrounds. Recent colours are kept in this browser. A slashed zero helps distinguish 0 from o in ordinary Windows text where Consolas is available. Compiled slides and typeset equations keep their own lettering.
+
+Choose \ui{Save} to keep your work on disk. Leaving Edit keeps the draft in this window. Close the padlock to avoid accidental changes during your talk.
+\begin{guidebox}{wash}{lake}
+\ui{What goes on the public screen?} Your script colours stay private. To mark a detail for the audience, open \ui{Public ink} and use its own \ui{More colours…} control. Start drawing or tap outside the toolbar, including in the live script preview, to close it. The selected tool stays active. Choose \ui{Navigate} when you finish.
+\end{guidebox}
+
+\guidepage{PREPARE MEDIA}{Insert a video or animation}{media}
+\begin{minipage}[t]{.49\linewidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/media.png}
+\captext{A portrait GIF fits inside the preview. Video items also offer start and end choices.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\vspace{0pt}\raggedright
+\ui{Add a demonstration}
+\begin{enumerate}
+\item Before presenting, select the slide that introduces the example. Choose \ui{Media} in the navigator or open it from \ui{Settings}.
+\item Choose an MP4, WebM or GIF up to 2 GiB. Wait for a picture. Give the item a short title.
+\item In \ui{Position}, choose \ui{After} the step you selected. You can also insert first, last, before a step or between two reveals. The reveals keep the same speaking text.
+\item For a video, try \ui{Wait for Play} and \ui{Hold final frame}. Choose \ui{Insert}.
+\item On the new item choose \ui{Edit}. Type \emph{Pause when the dot reaches the centre}. Choose \ui{Save}. Your explanation belongs to this item alone.
+\end{enumerate}
+\end{minipage}
+\subsection{Change the order or repair a missing item}
+End Presenter Mode. Open \ui{Media} and select the existing \ui{Item}. Change its title or position, or choose a replacement file. Choose \ui{Save item}. After a rebuild, review any \ui{Check position} label. A missing reveal or frame can move the item to a nearby step or the end.
+
+\ui{Remove…} asks before removing an entry and its script. Save any explanation you still need elsewhere first. The imported file and original stay on disk.
+
+\guidepage{PRESENT}{Play a demonstration}{playback}
+\subsection{Practise with both windows}
+\begin{enumerate}
+\item Choose \ui{Present} and open the audience window on the second display. When you reach the video, press \key{Space} or click anywhere in your slide area, including the margins. Repeat to pause or resume. While you type, \key{Space} inserts a space in your text.
+\item For sound, choose the laptop, projector or external speakers in Windows under \ui{Settings}, \ui{System}, \ui{Sound}, \ui{Output}. Choose \ui{Unmute} on the presenter and adjust the volume. Test before the talk. Audience View always stays muted to avoid an echo.
+\item Choose \ui{Pause}. Drag the seek slider to the right moment. The times show elapsed and remaining playback. Open \ui{Public ink}, choose \ui{Pen} and circle a detail. Your audience sees the clip and public marks. The controls, script and notes stay private.
+\item Marks stay in place as the picture moves. Hide or clear them, then choose \ui{Navigate} to use clicks for playback again. Choose \ui{Play} to resume or \ui{Restart} to begin again. Advance to the next slide to stop the video.
+\end{enumerate}
+\begin{guidebox}{wash}{lake}
+\ui{Interruptions} \quad Black Screen hides the picture and pauses video. Clear it and press \ui{Play} to continue. A minimised audience window can stop painting. It catches up automatically when restored. Allow time for decoding. GIF timing and looping come from the file. Use \ui{Restart} to replay a GIF or choose a video for seeking and closer synchronisation.
+\end{guidebox}
+\subsection{Choose how a video begins and ends}
+Revisiting a video starts it from the beginning, muted. In \ui{Media} you can choose automatic start, \ui{Loop} or \ui{Next item} at the end. If the browser blocks automatic playback, press \ui{Play}. A codec is the way a file stores the picture or sound. If playback fails, export a separate H.264 MP4 or VP9 WebM from your video editor and test a replacement in the target browser.
+
+\subsection{Take the demonstration with you}
+Save, close and copy the whole studio privately. Keep \key{data/media} with it. This folder contains imported files, stills, the sequence, private scripts and a previous list after changes. Check both displays on the destination computer.
+
+In a rehearsal PDF choose \ui{Navigator groups} for whole entries or \ui{Sequence steps} to count reveals and media individually. A labelled still or placeholder represents each clip. Motion and sound require the studio.
 \end{document}

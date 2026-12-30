@@ -1,3 +1,4 @@
+import { publicPlayback } from '../web/media-player.js';
 import { validateAnnotationSnapshot } from '../web/annotation-model.js';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -17,8 +18,10 @@ export function createPresentationStates() {
     },
 
     put(id, raw, pageCount) {
+      const media = publicPlayback(raw?.media);
+      if (raw?.media && !media) return false;
       if (!raw || !uuid.test(raw.owner) || !counter(raw.order) || !counter(raw.seq) || !counter(raw.annotationVersion) ||
-          !uuid.test(raw.generation) || !counter(raw.page) || raw.page === 0 || !(raw.page <= pageCount(raw.generation)) ||
+          !uuid.test(raw.generation) || !counter(raw.page) || raw.page === 0 || (!pageCount(raw.generation) || (!media && raw.page > pageCount(raw.generation))) ||
           !Number.isFinite(raw.ratio) || raw.ratio < 0.01 || raw.ratio > 100 ||
           typeof raw.black !== 'boolean' || typeof raw.ended !== 'boolean' || (raw.ended && !raw.black)) return false;
       const before = snapshots.get(id);
@@ -30,7 +33,7 @@ export function createPresentationStates() {
       if (annotations) annotations.laser = null;
       const { seq, generation, page, ratio, black, ended, annotationVersion } = raw;
       snapshots.set(id, { owner: raw.owner, order: raw.order, seen: Date.now(),
-        state: { seq, generation, page, ratio, black, ended, annotationVersion, annotations } });
+        state: { seq, generation, page, ratio, black, ended, annotationVersion, annotations, ...(media ? {media} : {}) } });
       return true;
     },
 

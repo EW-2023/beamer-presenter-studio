@@ -271,6 +271,10 @@ You can share this section alone with an assistant. It contains the target forma
 - **Privacy and validation:** Keep the original sources byte-identical and separate from the working folder. Compare source, all rendered reveals and script wording and formatting, then run the actual Studio locally. Check correct associations, both views, relevant control behaviours and migration recovery. Obtain explicit approval before adopting consequential content, formatting, or behaviour differences, and before replacing existing working materials. Notes, pronunciation, rehearsal annotations and Q&A entered through Studio are private preparation saved separately in `data/Preparation.json`. Verify that the compiled slides contain only intended public content. During a live test, make a neutral mark and verify that it reaches Audience View. Public live marks expire with the live session. Keep material you need in future sessions in the appropriate source or private preparation file.
 - **Rehearsal PDF:** Export a neutral frame from **Settings → Export Rehearsal PDF** after checking the deck and script association in Studio. Compare its slide, script and maths with the migrated workspace. Test both layouts if recipients will use both. Compiled slide artwork can contain outlines or use high-resolution images for masks and filters, so visual fidelity and text search are separate checks. Review every intended output page before sharing a real export. The PDF is for rehearsal and its speaking text and any included private notes belong only with authorised readers. It is a separate output from the editable deck and script files.
 
+## Keep media with a presentation
+
+You can do this without AI. Save, close and copy the whole studio privately. The data/media folder holds imported files, preview images, the sequence and private explanations. Keep it with the matching source and preparation. Avoid uploading it to an assistant. In the copy, use **Media** to check each position and repair a missing item by selecting a replacement. Compare both reveals around each insertion and read the associated scripts. Check the colours, sound and private display before relying on the copy. The README walks through a video demonstration.
+
 ## Choose an AI workflow
 
 An AI assistant works from the message you send it, called a *prompt*, and the information or tools it can access. A *coding agent* may also read files, make edits or run commands, within the permissions of that session. Check what the session can actually do. If it can only read or discuss files, use it for advice and perform the Windows steps yourself. You can also do the whole job with the manual procedures above.
@@ -507,6 +511,12 @@ the original workflow and report each gap. Return the working file tree, changes
 differences, approvals, actual test evidence, unverified properties and recovery
 steps. Permanently clean up only verified disposable task-created artefacts at
 authorised paths, preserving originals, deliverables, evidence and recovery files.
+
+Keep original slide content, themes, formatting, mathematics, script wording and
+colour markup intact. Preserve media IDs, positions, playback choices, private
+scripts and recovery files. Never upload private media or data/media. If you
+cannot inspect them locally, give me a local check for each insertion, adjacent
+reveals, sound, private script, colours, public ink and static PDF preview.
 ~~~
 
 <a name="prompt-4"></a>
@@ -565,6 +575,12 @@ compile does not verify my computer. If conversion is incomplete or I withhold
 approval, keep the originals in use and explain exactly what remains. Guide me to
 remove only verified, disposable task-created downloads or scratch files after
 local validation, preserving originals and approved outputs.
+
+Keep original slide content, themes, formatting, mathematics, script wording and
+colour markup intact. Preserve media IDs, positions, playback choices, private
+scripts and recovery files. Never upload private media or data/media. If you
+cannot inspect them locally, give me a local check for each insertion, adjacent
+reveals, sound, private script, colours, public ink and static PDF preview.
 ~~~
 
 <a name="prompt-5"></a>
@@ -627,5 +643,11 @@ its result and evidence or the reason it could not run. If you cannot open files
 run Windows commands or operate the Studio on my computer, give me the exact local
 steps and expected results. Distinguish advice, remote tests and verified local
 results. Keep the known-good workflow in service if checks remain unresolved.
+
+Keep original slide content, themes, formatting, mathematics, script wording and
+colour markup intact. Preserve media IDs, positions, playback choices, private
+scripts and recovery files. Never upload private media or data/media. If you
+cannot inspect them locally, give me a local check for each insertion, adjacent
+reveals, sound, private script, colours, public ink and static PDF preview.
 ~~~
 
